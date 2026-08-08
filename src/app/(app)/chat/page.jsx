@@ -39,7 +39,14 @@ export default function ChatPage() {
         body: JSON.stringify({ content: userMessage }),
       });
 
-      if (!response.ok) throw new Error("Failed to send message");
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ error: response.statusText }));
+        throw new Error(error.error || `API error: ${response.status}`);
+      }
+
+      if (!response.body) {
+        throw new Error("No response body from server");
+      }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -61,10 +68,14 @@ export default function ChatPage() {
         });
       }
     } catch (error) {
-      console.error(error);
+      console.error("Chat error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Sorry, I encountered an error. Please try again." },
+        {
+          role: "assistant",
+          content: `Sorry, I encountered an error: ${errorMessage}. Please try again.`,
+        },
       ]);
     } finally {
       setIsLoading(false);
