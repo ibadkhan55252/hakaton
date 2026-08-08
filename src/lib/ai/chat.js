@@ -144,7 +144,7 @@ export async function chatStream(userMessage, user) {
   } catch (error) {
     console.error("streamText failed:", error);
 
-    // Fallback: return a mock response object
+    // Fallback: return a mock response
     const mockResponses = [
       "That's a great question! Based on your profile, I'd recommend focusing on consistency over intensity. Keep up the good work!",
       "I see you're working on achieving your fitness goal. Make sure to prioritize recovery and nutrition alongside your workouts.",
@@ -153,38 +153,12 @@ export async function chatStream(userMessage, user) {
       "Based on your recent activity, you're doing well. Keep pushing forward with your current plan!",
     ];
 
-    const mockResponse = mockResponses[Math.floor(Math.random() * mockResponses.length)];
+    const mockText = mockResponses[Math.floor(Math.random() * mockResponses.length)];
 
     return {
-      text: mockResponse,
+      text: mockText,
       usage: { promptTokens: 0, completionTokens: 0 },
-      toAIStreamResponse: () => {
-        const encoder = new TextEncoder();
-        const stream = new ReadableStream({
-          start(controller) {
-            // Simulate streaming by sending the response in chunks
-            const chunks = mockResponse.split(" ");
-            let chunkIndex = 0;
-
-            const sendChunk = () => {
-              if (chunkIndex < chunks.length) {
-                const chunk = chunks[chunkIndex] + (chunkIndex < chunks.length - 1 ? " " : "");
-                controller.enqueue(encoder.encode(chunk));
-                chunkIndex++;
-                setTimeout(sendChunk, 50); // 50ms delay between chunks
-              } else {
-                controller.close();
-              }
-            };
-
-            sendChunk();
-          },
-        });
-
-        return new Response(stream, {
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
-      },
+      isMock: true,
     };
   }
 }

@@ -88,30 +88,39 @@ export const POST = async (request) => {
       return result.toAIStreamResponse();
     }
 
-    // Fallback: create a Response from the text
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-      start(controller) {
-        const text = result.text || '';
-        const chunks = text.split(' ');
-        let index = 0;
+    // For mock responses, create a streaming response manually
+    if (result.isMock) {
+      const encoder = new TextEncoder();
+      const text = String(result.text || '');
+      const words = text.split(' ');
 
-        const sendChunk = () => {
-          if (index < chunks.length) {
-            const chunk = chunks[index] + (index < chunks.length - 1 ? ' ' : '');
-            controller.enqueue(encoder.encode(chunk));
-            index++;
-            setTimeout(sendChunk, 50);
-          } else {
-            controller.close();
-          }
-        };
+      const stream = new ReadableStream({
+        start(controller) {
+          let wordIndex = 0;
 
-        sendChunk();
-      }
-    });
+          const sendWord = () => {
+            if (wordIndex < words.length) {
+              const word = words[wordIndex];
+              const chunk = word + (wordIndex < words.length - 1 ? ' ' : '');
+              controller.enqueue(encoder.encode(chunk));
+              wordIndex++;
+              setTimeout(sendWord, 50);
+            } else {
+              controller.close();
+            }
+          };
 
-    return new Response(stream, {
+          sendWord();
+        }
+      });
+
+      return new Response(stream, {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+
+    // Fallback: return text as-is
+    return new Response(result.text || '', {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });
   } catch (error) {
