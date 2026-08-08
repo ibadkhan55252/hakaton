@@ -153,14 +153,18 @@ export default function DashboardPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-12">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
             <div>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                <span className="text-sm text-emerald-400 font-medium">Streak Active</span>
+              </div>
               <h1 className="text-4xl sm:text-5xl font-bold text-white">
                 Welcome back, {user?.name?.split(" ")[0] || "Coach"}! 💪
               </h1>
               <p className="text-slate-400 mt-2">Here's your fitness snapshot for today</p>
             </div>
-            <Button asChild size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600">
+            <Button asChild size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 w-full sm:w-auto">
               <Link href="/plan">
                 <Sparkles className="w-4 h-4 mr-2" />
                 {plans?.diet || plans?.workout ? "Update Plans" : "Generate Plans"}

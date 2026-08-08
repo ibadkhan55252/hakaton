@@ -3,10 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Dumbbell, Loader2 } from "lucide-react";
+import { Flame, Loader2, ArrowRight, Zap, Target, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -52,65 +51,159 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-gradient-to-b from-background to-muted/50 px-4 py-16">
-      <Card className="w-full max-w-md border shadow-lg shadow-emerald-950/5">
-        <CardHeader className="text-center">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <Dumbbell className="size-6" aria-hidden="true" />
-          </span>
-          <CardTitle className="font-heading text-3xl font-bold tracking-tight">
-            Start your streak
-          </CardTitle>
-          <CardDescription>
-            Your AI coach for diet, workouts &amp; daily habits
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" autoComplete="name" placeholder="Alex Carter" required />
+    <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center">
+      <div className="w-full h-screen flex">
+        {/* Left Side - Copy */}
+        <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-12">
+          <div className="mb-12">
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+                <Flame className="w-6 h-6" />
+              </div>
+              <span className="text-xl font-bold text-white">AI Fitness Coach</span>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                required
-              />
+
+            <h1 className="text-5xl font-bold text-white mb-6">
+              Start your fitness transformation today
+            </h1>
+            <p className="text-xl text-slate-400 mb-12">
+              Get a personalized AI fitness coach that adapts to your goals, schedule, and experience level. Transform your body in weeks, not months.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Zap className="w-6 h-6 text-orange-500" />
+              </div>
+              <div>
+                <p className="font-semibold text-white mb-1">AI Workouts & Nutrition</p>
+                <p className="text-sm text-slate-400">Personalized plans tailored to your goals and equipment</p>
+              </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-                required
-              />
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Target className="w-6 h-6 text-orange-500" />
+              </div>
+              <div>
+                <p className="font-semibold text-white mb-1">Track & Improve</p>
+                <p className="text-sm text-slate-400">Weekly progress reports with AI-generated insights</p>
+              </div>
             </div>
-            <Button type="submit" size="lg" disabled={pending} className="mt-2 w-full">
-              {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-              {pending ? "Creating account…" : "Create account"}
-            </Button>
-          </form>
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-primary hover:underline">
-              Log in
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Users className="w-6 h-6 text-orange-500" />
+              </div>
+              <div>
+                <p className="font-semibold text-white mb-1">24/7 AI Coach</p>
+                <p className="text-sm text-slate-400">Chat anytime about form, nutrition, motivation and more</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 pt-8 border-t border-slate-800">
+            <p className="text-sm text-slate-400 mb-3">Trusted by fitness enthusiasts worldwide</p>
+            <div className="flex items-center gap-2">
+              <div className="flex -space-x-2">
+                {[...Array(3)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-full border-2 border-slate-900"
+                  />
+                ))}
+              </div>
+              <p className="text-sm text-slate-400">+500 active members achieving results</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side - Form */}
+        <div className="w-full lg:w-1/2 px-4 sm:px-6 lg:px-12 py-8 lg:py-0 flex items-center justify-center">
+          <div className="w-full max-w-md">
+            <div className="text-center mb-8 lg:text-left">
+              <h2 className="text-3xl font-bold text-white mb-2">Create your account</h2>
+              <p className="text-slate-400">Join thousands transforming their fitness</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {error && (
+                <Alert variant="destructive" className="bg-red-500/10 border-red-500/30">
+                  <AlertDescription className="text-red-200">{error}</AlertDescription>
+                </Alert>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-white">Full Name</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  autoComplete="name"
+                  placeholder="Alex Carter"
+                  className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 focus:border-orange-500 focus:ring-orange-500"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-white">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 focus:border-orange-500 focus:ring-orange-500"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-white">Password</Label>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
+                  className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 focus:border-orange-500 focus:ring-orange-500"
+                  required
+                />
+                <p className="text-xs text-slate-400 mt-1">Must be at least 8 characters</p>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={pending}
+                className="w-full mt-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-semibold py-2.5"
+              >
+                {pending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                {pending ? "Creating account…" : "Get Started Free"}
+              </Button>
+
+              <p className="text-xs text-slate-400 text-center mt-4">
+                No credit card required • Start your free trial today
+              </p>
+            </form>
+
+            <div className="mt-6 text-center">
+              <p className="text-slate-400">
+                Already have an account?{" "}
+                <Link href="/login" className="text-orange-500 hover:text-orange-400 font-semibold inline-flex items-center gap-1 transition">
+                  Sign in <ArrowRight className="w-4 h-4" />
+                </Link>
+              </p>
+            </div>
+
+            <div className="mt-6 pt-6 border-t border-slate-800">
+              <p className="text-xs text-slate-500 text-center">
+                By signing up, you agree to our Terms of Service and Privacy Policy
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

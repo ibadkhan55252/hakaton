@@ -3,11 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Dumbbell, Loader2 } from "lucide-react";
+import { Flame, Loader2, ArrowRight, CheckCircle } from "lucide-react";
 import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -54,65 +53,123 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md border shadow-lg shadow-emerald-950/5">
-      <CardHeader className="text-center">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-          <Dumbbell className="size-6" aria-hidden="true" />
-        </span>
-        <CardTitle className="font-heading text-3xl font-bold tracking-tight">Welcome back</CardTitle>
-        <CardDescription>Log in to pick up where you left off</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              required
-            />
+    <>
+      {/* Left Side - Copy */}
+      <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-12">
+        <div className="mb-12">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+              <Flame className="w-6 h-6" />
+            </div>
+            <span className="text-xl font-bold text-white">AI Fitness Coach</span>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              required
-            />
+
+          <h1 className="text-5xl font-bold text-white mb-6">
+            Welcome back to your fitness journey
+          </h1>
+          <p className="text-xl text-slate-400 mb-8">
+            Your personal AI coach is ready to help you achieve your goals. Log in and continue your transformation.
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-start gap-4">
+            <CheckCircle className="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-white">Personalized Plans</p>
+              <p className="text-sm text-slate-400">AI-tailored workouts and nutrition</p>
+            </div>
           </div>
-          <Button type="submit" size="lg" disabled={pending} className="mt-2 w-full">
-            {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {pending ? "Logging in…" : "Log in"}
-          </Button>
-        </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          New here?{" "}
-          <Link href="/signup" className="font-semibold text-primary hover:underline">
-            Create an account
-          </Link>
-        </p>
-      </CardContent>
-    </Card>
+          <div className="flex items-start gap-4">
+            <CheckCircle className="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-white">24/7 Coaching</p>
+              <p className="text-sm text-slate-400">Chat with your AI coach anytime</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-4">
+            <CheckCircle className="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-white">Progress Tracking</p>
+              <p className="text-sm text-slate-400">Visual insights and AI feedback</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Side - Form */}
+      <div className="w-full lg:w-1/2 px-4 sm:px-6 lg:px-12 py-8 lg:py-0 flex items-center justify-center">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8 lg:text-left">
+            <h2 className="text-3xl font-bold text-white mb-2">Sign in</h2>
+            <p className="text-slate-400">Welcome back! Log in to your account</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {error && (
+              <Alert variant="destructive" className="bg-red-500/10 border-red-500/30">
+                <AlertDescription className="text-red-200">{error}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-white">Email</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 focus:border-orange-500 focus:ring-orange-500"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-white">Password</Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 focus:border-orange-500 focus:ring-orange-500"
+                required
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={pending}
+              className="w-full mt-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-semibold py-2.5"
+            >
+              {pending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+              {pending ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-slate-400">
+              Don't have an account?{" "}
+              <Link href="/signup" className="text-orange-500 hover:text-orange-400 font-semibold inline-flex items-center gap-1 transition">
+                Create one <ArrowRight className="w-4 h-4" />
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
 
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 items-center justify-center bg-gradient-to-b from-background to-muted/50 px-4 py-16">
-      <Suspense fallback={null}>
-        <LoginForm />
-      </Suspense>
+    <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center">
+      <div className="w-full h-screen flex">
+        <Suspense fallback={null}>
+          <LoginForm />
+        </Suspense>
+      </div>
     </main>
   );
 }
