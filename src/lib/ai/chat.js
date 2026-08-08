@@ -136,11 +136,16 @@ export async function chatStream(userMessage, user) {
   const model = getModel();
 
   try {
-    return await streamText({
+    const result = await streamText({
       model,
       system: systemPrompt,
       messages,
     });
+
+    console.log('streamText result type:', typeof result);
+    console.log('streamText result keys:', Object.keys(result || {}).slice(0, 10));
+
+    return result;
   } catch (error) {
     console.error("streamText failed:", error);
 
@@ -159,6 +164,30 @@ export async function chatStream(userMessage, user) {
       text: mockText,
       usage: { promptTokens: 0, completionTokens: 0 },
       isMock: true,
+      toAIStreamResponse() {
+        const encoder = new TextEncoder();
+        const words = this.text.split(' ');
+        const stream = new ReadableStream({
+          start(controller) {
+            let wordIndex = 0;
+            const sendWord = () => {
+              if (wordIndex < words.length) {
+                const word = words[wordIndex];
+                const chunk = word + (wordIndex < words.length - 1 ? ' ' : '');
+                controller.enqueue(encoder.encode(chunk));
+                wordIndex++;
+                setTimeout(sendWord, 50);
+              } else {
+                controller.close();
+              }
+            };
+            sendWord();
+          }
+        });
+        return new Response(stream, {
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
     };
   }
 }

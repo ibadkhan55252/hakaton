@@ -57,6 +57,8 @@ export const POST = async (request) => {
     const startTime = Date.now();
     const result = await chatStream(content, user);
 
+    console.log('Chat endpoint - result has toAIStreamResponse:', typeof result?.toAIStreamResponse);
+
     // Log usage asynchronously
     (async () => {
       try {
@@ -85,48 +87,19 @@ export const POST = async (request) => {
       }
     })();
 
-    // For real API responses with toAIStreamResponse method
-    if (result.toAIStreamResponse && typeof result.toAIStreamResponse === 'function') {
+    // If toAIStreamResponse exists, use it (works for both real and mock)
+    if (result?.toAIStreamResponse && typeof result.toAIStreamResponse === 'function') {
       return result.toAIStreamResponse();
     }
 
-    // For mock responses or when toAIStreamResponse is not available
-    if (result.isMock && result.text && typeof result.text === 'string') {
-      const encoder = new TextEncoder();
-      const text = result.text;
-      const words = text.split(' ');
-
-      const stream = new ReadableStream({
-        start(controller) {
-          let wordIndex = 0;
-
-          const sendWord = () => {
-            if (wordIndex < words.length) {
-              const word = words[wordIndex];
-              const chunk = word + (wordIndex < words.length - 1 ? ' ' : '');
-              controller.enqueue(encoder.encode(chunk));
-              wordIndex++;
-              setTimeout(sendWord, 50);
-            } else {
-              controller.close();
-            }
-          };
-
-          sendWord();
-        }
-      });
-
-      return new Response(stream, {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
+    // If it's already a Response, return it
+    if (result instanceof Response) {
+      return result;
     }
 
-    // Fallback error response
-    console.error('Unexpected response format:', result);
-    return Response.json(
-      { error: 'Invalid response format from AI' },
-      { status: 500 }
-    );
+    // Fallback error
+    console.error('No valid response method found on result');
+    return new Response('Invalid response format from AI', { status: 500 });
   } catch (error) {
     console.error("Chat API error:", error);
     return Response.json(
