@@ -104,13 +104,16 @@ export default function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const dietCalories = plans?.diet?.content?.dailyCalories;
-  const workoutDays = plans?.workout?.content?.daysPerWeek;
-  const workoutFocus = plans?.workout?.content?.days?.[0]?.focus;
+  const dietCalories = plans?.diet?.content?.dailyCalories ?? null;
+  const workoutDays = plans?.workout?.content?.daysPerWeek ?? null;
+  const workoutFocus = plans?.workout?.content?.days?.[0]?.focus ?? null;
 
   // Process weight data for chart
-  const weightData = progress
-    ?.sort((a, b) => new Date(a.weekOf) - new Date(b.weekOf))
+  const sortedProgress = Array.isArray(progress)
+    ? progress.sort((a, b) => new Date(a.weekOf) - new Date(b.weekOf))
+    : [];
+
+  const weightData = sortedProgress
     .slice(-12)
     .map((entry) => ({
       date: new Date(entry.weekOf).toLocaleDateString("en-US", {
@@ -121,17 +124,19 @@ export default function DashboardPage() {
     }));
 
   // Calculate weight delta
-  const currentWeight = progress?.[progress.length - 1]?.weightKg;
-  const startWeight = progress?.[0]?.weightKg;
+  const currentWeight = sortedProgress[sortedProgress.length - 1]?.weightKg;
+  const startWeight = sortedProgress[0]?.weightKg;
   const weightDelta = currentWeight && startWeight ? currentWeight - startWeight : 0;
 
   // Process streak data (simplified - last 14 days)
-  const streakData = habits
-    ?.slice(-14)
-    .map((h, idx) => ({
-      day: new Date(h.date).toLocaleDateString("en-US", { weekday: "short" }),
-      completed: h.completedAll ? 1 : 0,
-    })) || [];
+  const streakData = Array.isArray(habits)
+    ? habits
+        .slice(-14)
+        .map((h) => ({
+          day: new Date(h.date).toLocaleDateString("en-US", { weekday: "short" }),
+          completed: h.completedAll ? 1 : 0,
+        }))
+    : [];
 
   const skeletonLoading = loading;
 
