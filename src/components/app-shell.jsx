@@ -28,8 +28,8 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/plan", label: "Plans", icon: Sparkles },
   { href: "/tracker", label: "Tracker", icon: Activity, soon: true },
-  { href: "/chat", label: "Coach", icon: MessageSquareText, soon: true },
-  { href: "/progress", label: "Progress", icon: Camera, soon: true },
+  { href: "/chat", label: "Coach", icon: MessageSquareText },
+  { href: "/progress", label: "Progress", icon: Camera },
 ];
 
 /**

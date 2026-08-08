@@ -18,93 +18,81 @@ const DAILY_LIMIT = 100;
  * POST /api/chat
  * Streaming chat endpoint
  */
-export const POST = withError(async (request) => {
-  const user = await requireUser();
-  const body = await request.json();
-  const { content } = chatSchema.parse(body);
-
-  await connectDB();
-
-  // Check rate limit
-  const limit = checkDailyLimit(user._id.toString(), "chat", DAILY_LIMIT);
-  if (!limit.allowed) {
-    throw new ApiError(429, `Chat limit reached (${DAILY_LIMIT}/day). Try again tomorrow.`);
-  }
-
-  // Save user message
-  await ChatMessage.create({
-    userId: user._id,
-    role: "user",
-    content,
-  });
-
-  // Check if message should be flagged
-  if (shouldFlagMessage(content)) {
-    await Flag.create({
-      targetType: "chat_message",
-      targetId: null, // Will be filled by admin
-      raisedBy: "system",
-      reason: "Potential safety concern detected",
-      status: "open",
-    });
-  }
-
-  // Get streaming response
-  const startTime = Date.now();
+export const POST = async (request) => {
   try {
-    const stream = await chatStream(content, user);
+    const user = await requireUser();
+    const body = await request.json();
+    const { content } = chatSchema.parse(body);
 
-    // Collect response for logging
-    let fullResponse = "";
-    const textStream = stream.toAIStream({
-      onText: (text) => {
-        fullResponse += text;
-      },
+    await connectDB();
+
+    // Check rate limit
+    const limit = checkDailyLimit(user._id.toString(), "chat", DAILY_LIMIT);
+    if (!limit.allowed) {
+      return Response.json(
+        { error: `Chat limit reached (${DAILY_LIMIT}/day). Try again tomorrow.` },
+        { status: 429 }
+      );
+    }
+
+    // Save user message
+    await ChatMessage.create({
+      userId: user._id,
+      role: "user",
+      content,
     });
 
-    // Log usage after stream completes
-    setTimeout(async () => {
-      try {
-        await ChatMessage.create({
-          userId: user._id,
-          role: "assistant",
-          content: fullResponse,
-          tokenUsage: stream.usage ? {
-            prompt: stream.usage.promptTokens,
-            completion: stream.usage.completionTokens,
-          } : undefined,
-        });
+    // Check if message should be flagged
+    if (shouldFlagMessage(content)) {
+      await Flag.create({
+        targetType: "chat_message",
+        targetId: null,
+        raisedBy: "system",
+        reason: "Potential safety concern detected",
+        status: "open",
+      });
+    }
 
+    // Get streaming response
+    const startTime = Date.now();
+    const result = await chatStream(content, user);
+
+    // Log usage asynchronously
+    (async () => {
+      try {
         await AiUsageLog.create({
           userId: user._id,
           feature: "chat",
-          provider: "openai", // or from env
+          provider: "openai",
           model: "gpt-4o-mini",
-          promptTokens: stream.usage?.promptTokens || 0,
-          completionTokens: stream.usage?.completionTokens || 0,
+          promptTokens: result.usage?.promptTokens || 0,
+          completionTokens: result.usage?.completionTokens || 0,
           latencyMs: Date.now() - startTime,
           success: true,
+        });
+
+        // Save assistant response
+        await ChatMessage.create({
+          userId: user._id,
+          role: "assistant",
+          content: result.text || "",
+          tokenUsage: result.usage,
         });
       } catch (error) {
         console.error("Error logging chat:", error);
       }
-    }, 0);
+    })();
 
-    return textStream;
+    // Return streaming response
+    return result.toAIStreamResponse();
   } catch (error) {
-    await AiUsageLog.create({
-      userId: user._id,
-      feature: "chat",
-      provider: "openai",
-      model: "gpt-4o-mini",
-      latencyMs: Date.now() - startTime,
-      success: false,
-      error: error.message,
-    });
-
-    throw new ApiError(502, "Chat generation failed. Please try again.");
+    console.error("Chat API error:", error);
+    return Response.json(
+      { error: error instanceof Error ? error.message : "Chat generation failed" },
+      { status: 500 }
+    );
   }
-});
+};
 
 /**
  * GET /api/chat/history?cursor=ID

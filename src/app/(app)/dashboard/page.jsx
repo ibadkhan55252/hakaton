@@ -392,6 +392,16 @@ export default function DashboardPage() {
                   <ArrowRight className="size-4 flex-shrink-0" aria-hidden="true" />
                 </Link>
               </Button>
+
+              <Button asChild variant="outline" className="justify-between h-auto py-3">
+                <Link href="/chat">
+                  <div className="text-left">
+                    <div className="font-medium">Chat with Coach</div>
+                    <div className="text-xs text-muted-foreground">Ask questions anytime</div>
+                  </div>
+                  <ArrowRight className="size-4 flex-shrink-0" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
