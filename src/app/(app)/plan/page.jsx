@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Loader2,
   RefreshCw,
@@ -8,8 +9,10 @@ import {
   Salad,
   Dumbbell,
   AlertCircle,
+  ExternalLink,
+  Edit2,
+  Trash2,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,19 +22,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const SOURCE_LABELS = {
   ai: "AI-generated",
@@ -39,355 +33,314 @@ const SOURCE_LABELS = {
   template: "Template",
 };
 
-function SourceBadge({ source }) {
-  return (
-    <Badge variant={source === "admin" ? "default" : "secondary"}>
-      {SOURCE_LABELS[source] ?? source}
-    </Badge>
-  );
-}
-
-function MacroPill({ label, value, unit = "g" }) {
-  return (
-    <div className="rounded-xl bg-muted/60 px-3 py-2 text-center">
-      <p className="font-heading text-lg font-semibold tabular-nums">
-        {value}
-        <span className="text-xs font-normal text-muted-foreground">{unit}</span>
-      </p>
-      <p className="text-xs text-muted-foreground">{label}</p>
-    </div>
-  );
-}
-
-function DietPlanView({ plan }) {
-  const [day, setDay] = useState("1");
-  const content = plan.content;
-  const selected = content.days.find((d) => String(d.day) === day) ?? content.days[0];
-
-  return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">Daily target</p>
-          <p className="font-heading text-2xl font-bold tabular-nums">
-            {content.dailyCalories.toLocaleString()} kcal
-          </p>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          <MacroPill label="Protein" value={content.macros.proteinG} />
-          <MacroPill label="Carbs" value={content.macros.carbsG} />
-          <MacroPill label="Fat" value={content.macros.fatG} />
-        </div>
-      </div>
-
-      <Tabs value={day} onValueChange={setDay}>
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
-          {content.days.map((d) => (
-            <TabsTrigger
-              key={d.day}
-              value={String(d.day)}
-              className="rounded-full border px-3 py-1 data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-            >
-              Day {d.day}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsContent value={String(selected.day)} className="mt-4 grid gap-4">
-          {selected.meals.map((meal) => (
-            <Card key={meal.name}>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="font-heading text-lg capitalize">{meal.name}</CardTitle>
-                  <Badge variant="outline">{meal.totalCalories} kcal</Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="grid gap-2">
-                {meal.items.map((item, i) => (
-                  <div
-                    key={`${item.food}-${i}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
-                  >
-                    <div>
-                      <p className="font-medium">{item.food}</p>
-                      <p className="text-xs text-muted-foreground">{item.quantity}</p>
-                    </div>
-                    <div className="flex gap-3 text-xs tabular-nums text-muted-foreground">
-                      <span>{item.calories} kcal</span>
-                      <span>P {item.proteinG}g</span>
-                      <span>C {item.carbsG}g</span>
-                      <span>F {item.fatG}g</span>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          ))}
-        </TabsContent>
-      </Tabs>
-
-      {content.notes && (
-        <Alert>
-          <AlertDescription>{content.notes}</AlertDescription>
-        </Alert>
-      )}
-    </div>
-  );
-}
-
-function WorkoutPlanView({ plan }) {
-  const content = plan.content;
-
-  return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Badge className="capitalize">{content.split.replace(/_/g, " ")}</Badge>
-        <Badge variant="outline">{content.daysPerWeek} days / week</Badge>
-      </div>
-
-      <div className="grid gap-4">
-        {content.days.map((day) => (
-          <Card key={day.day}>
-            <CardHeader className="pb-3">
-              <CardTitle className="font-heading text-lg">
-                Day {day.day} — {day.focus}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Exercise</TableHead>
-                    <TableHead className="text-right">Sets</TableHead>
-                    <TableHead className="text-right">Reps</TableHead>
-                    <TableHead className="text-right">Rest</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {day.exercises.map((ex) => (
-                    <TableRow key={ex.name}>
-                      <TableCell>
-                        <p className="font-medium">{ex.name}</p>
-                        {ex.notes && (
-                          <p className="text-xs text-muted-foreground">{ex.notes}</p>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{ex.sets}</TableCell>
-                      <TableCell className="text-right">{ex.reps}</TableCell>
-                      <TableCell className="text-right tabular-nums">{ex.restSec}s</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {content.progressionNote && (
-        <Alert>
-          <AlertDescription>
-            <span className="font-medium">Progression: </span>
-            {content.progressionNote}
-          </AlertDescription>
-        </Alert>
-      )}
-    </div>
-  );
-}
-
-function EmptyPlan({ type, onGenerate, generating }) {
-  const isDiet = type === "diet";
-  const Icon = isDiet ? Salad : Dumbbell;
-  return (
-    <Card className="border-dashed">
-      <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <Icon className="size-7" aria-hidden="true" />
-        </span>
-        <div className="grid max-w-sm gap-1.5">
-          <h3 className="font-heading text-xl font-semibold">
-            No {isDiet ? "diet" : "workout"} plan yet
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            Generate a personalized 7-day {isDiet ? "meal plan with macros" : "training split"} from
-            your profile. Requires an AI API key in .env.local.
-          </p>
-        </div>
-        <Button size="lg" onClick={() => onGenerate(type)} disabled={generating}>
-          {generating ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Sparkles className="size-4" aria-hidden="true" />
-          )}
-          Generate {isDiet ? "diet" : "workout"} plan
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
-
 export default function PlanPage() {
-  const [plans, setPlans] = useState({ diet: null, workout: null });
+  const [plans, setPlans] = useState(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(null);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    let mounted = true;
-    async function loadPlans() {
-      try {
-        setError(null);
-        const res = await fetch("/api/plans/active");
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.error ?? "Could not load plans");
-        if (mounted) setPlans(body.data);
-      } catch (err) {
-        if (mounted) setError(err.message);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    }
-    loadPlans();
-    return () => {
-      mounted = false;
-    };
+    fetchPlans();
   }, []);
 
-  async function handleGenerate(type) {
+  async function fetchPlans() {
+    try {
+      const res = await fetch("/api/plans/active");
+      if (!res.ok) throw new Error("Failed to fetch plans");
+      const data = await res.json();
+      setPlans(data);
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function generatePlan(type) {
     setGenerating(type);
-    setError(null);
     try {
       const res = await fetch("/api/plans/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type }),
       });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Generation failed");
-      setPlans((prev) => ({ ...prev, [type]: body.data.plan }));
-      toast.success(`${type === "diet" ? "Diet" : "Workout"} plan generated`);
+      if (!res.ok) throw new Error("Generation failed");
+      setError("");
+      await fetchPlans();
     } catch (err) {
       setError(err.message);
-      toast.error(err.message);
     } finally {
       setGenerating(null);
     }
   }
 
-  return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">Your plans</h1>
-          <p className="mt-1 text-muted-foreground">
-            AI-built diet and workout plans tailored to your goal and profile.
-          </p>
+  async function deletePlan(type) {
+    if (!confirm(`Delete your ${type} plan?`)) return;
+    try {
+      const res = await fetch(`/api/plans/active?type=${type}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Delete failed");
+      await fetchPlans();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-6xl space-y-8">
+          <Skeleton className="h-12 w-64" />
+          <div className="grid gap-6 md:grid-cols-2">
+            {[1, 2].map((i) => (
+              <Skeleton key={i} className="h-96" />
+            ))}
+          </div>
         </div>
       </div>
+    );
+  }
 
-      {error && (
-        <Alert variant="destructive" className="mb-6">
-          <AlertCircle className="size-4" aria-hidden="true" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+  const dietPlan = plans?.diet;
+  const workoutPlan = plans?.workout;
 
-      <Alert className="mb-6 border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
-        <AlertDescription>
-          AI-generated guidance — not medical advice. Consult a professional before making major
-          changes to your diet or exercise routine.
-        </AlertDescription>
-      </Alert>
-
-      {loading ? (
-        <div className="grid gap-4">
-          <Skeleton className="h-10 w-64" />
-          <Skeleton className="h-64 w-full" />
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-6xl">
+        {/* Header */}
+        <div className="mb-12">
+          <h1 className="text-4xl sm:text-5xl font-bold text-white">Your Plans</h1>
+          <p className="text-slate-400 mt-2">AI-generated fitness and nutrition plans tailored to you</p>
         </div>
-      ) : (
-        <Tabs defaultValue="diet" className="grid gap-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <TabsList>
-              <TabsTrigger value="diet" className="gap-1.5">
-                <Salad className="size-4" aria-hidden="true" />
-                Diet
-              </TabsTrigger>
-              <TabsTrigger value="workout" className="gap-1.5">
-                <Dumbbell className="size-4" aria-hidden="true" />
-                Workout
-              </TabsTrigger>
-            </TabsList>
-          </div>
 
-          <TabsContent value="diet" className="mt-0 grid gap-4">
-            {plans.diet ? (
-              <>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <SourceBadge source={plans.diet.source} />
-                    {plans.diet.model && (
-                      <span className="text-xs text-muted-foreground">{plans.diet.model}</span>
+        {error && (
+          <Alert variant="destructive" className="mb-6 bg-red-500/10 border-red-500/30">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription className="text-red-200">{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Plans Grid */}
+        <div className="grid gap-8 md:grid-cols-2 mb-8">
+          {/* Diet Plan */}
+          <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700 flex flex-col">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-orange-500/20 rounded-lg">
+                    <Salad className="w-6 h-6 text-orange-500" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-white">Diet Plan</CardTitle>
+                    <CardDescription>Nutrition guidance</CardDescription>
+                  </div>
+                </div>
+                {dietPlan && (
+                  <Badge variant="secondary" className="bg-orange-500/20 text-orange-400 border-orange-500/30">
+                    {SOURCE_LABELS[dietPlan.source] || "Active"}
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+
+            <CardContent className="flex-1 space-y-6">
+              {dietPlan ? (
+                <>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="rounded-lg bg-slate-800 p-3 text-center">
+                        <p className="text-2xl font-bold text-orange-400">
+                          {dietPlan.content?.dailyCalories || 2000}
+                        </p>
+                        <p className="text-xs text-slate-400">Daily Calories</p>
+                      </div>
+                      <div className="rounded-lg bg-slate-800 p-3 text-center">
+                        <p className="text-2xl font-bold text-red-400">
+                          {dietPlan.content?.macros?.proteinG || 150}g
+                        </p>
+                        <p className="text-xs text-slate-400">Protein</p>
+                      </div>
+                      <div className="rounded-lg bg-slate-800 p-3 text-center">
+                        <p className="text-2xl font-bold text-blue-400">
+                          {dietPlan.content?.macros?.carbsG || 200}g
+                        </p>
+                        <p className="text-xs text-slate-400">Carbs</p>
+                      </div>
+                    </div>
+
+                    {dietPlan.content?.notes && (
+                      <div className="rounded-lg bg-slate-800 p-4">
+                        <p className="text-sm text-slate-300">{dietPlan.content.notes}</p>
+                      </div>
+                    )}
+
+                    {dietPlan.content?.allergyExclusions && dietPlan.content.allergyExclusions.length > 0 && (
+                      <div>
+                        <p className="text-sm font-semibold text-slate-300 mb-2">Allergies Excluded:</p>
+                        <div className="flex flex-wrap gap-2">
+                          {dietPlan.content.allergyExclusions.map((allergy, i) => (
+                            <Badge key={i} variant="outline" className="bg-slate-800 border-slate-700">
+                              {allergy}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
+
+                  <div className="flex gap-2 pt-4">
+                    <Button asChild className="flex-1 bg-orange-500 hover:bg-orange-600">
+                      <Link href="/plan/diet">View Details</Link>
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="border-slate-700 hover:bg-slate-700"
+                      onClick={() => deletePlan("diet")}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-4 flex-1 flex flex-col justify-center">
+                  <p className="text-slate-400 text-center">No diet plan yet</p>
                   <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleGenerate("diet")}
+                    onClick={() => generatePlan("diet")}
                     disabled={generating === "diet"}
+                    className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700"
                   >
-                    {generating === "diet" ? (
-                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <RefreshCw className="size-4" aria-hidden="true" />
-                    )}
-                    Regenerate
+                    {generating === "diet" && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    {generating === "diet" ? "Generating..." : "Generate Diet Plan"}
                   </Button>
                 </div>
-                <Separator />
-                <DietPlanView plan={plans.diet} />
-              </>
-            ) : (
-              <EmptyPlan type="diet" onGenerate={handleGenerate} generating={generating === "diet"} />
-            )}
-          </TabsContent>
+              )}
+            </CardContent>
+          </Card>
 
-          <TabsContent value="workout" className="mt-0 grid gap-4">
-            {plans.workout ? (
-              <>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <SourceBadge source={plans.workout.source} />
-                    {plans.workout.model && (
-                      <span className="text-xs text-muted-foreground">{plans.workout.model}</span>
+          {/* Workout Plan */}
+          <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700 flex flex-col">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-blue-500/20 rounded-lg">
+                    <Dumbbell className="w-6 h-6 text-blue-500" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-white">Workout Plan</CardTitle>
+                    <CardDescription>Training program</CardDescription>
+                  </div>
+                </div>
+                {workoutPlan && (
+                  <Badge variant="secondary" className="bg-blue-500/20 text-blue-400 border-blue-500/30">
+                    {SOURCE_LABELS[workoutPlan.source] || "Active"}
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+
+            <CardContent className="flex-1 space-y-6">
+              {workoutPlan ? (
+                <>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-lg bg-slate-800 p-3 text-center">
+                        <p className="text-2xl font-bold text-blue-400">
+                          {workoutPlan.content?.daysPerWeek || 4}
+                        </p>
+                        <p className="text-xs text-slate-400">Days/Week</p>
+                      </div>
+                      <div className="rounded-lg bg-slate-800 p-3 text-center">
+                        <p className="text-2xl font-bold text-purple-400">
+                          {workoutPlan.content?.split?.replace(/_/g, " ") || "Full Body"}
+                        </p>
+                        <p className="text-xs text-slate-400">Split Type</p>
+                      </div>
+                    </div>
+
+                    {workoutPlan.content?.days && (
+                      <div className="space-y-2">
+                        <p className="text-sm font-semibold text-slate-300">Training Schedule:</p>
+                        <div className="space-y-1 text-sm">
+                          {workoutPlan.content.days.slice(0, 3).map((day, i) => (
+                            <div key={i} className="flex items-center gap-2 text-slate-400">
+                              <span className="text-blue-400">Day {i + 1}:</span>
+                              <span>{day.focus?.replace(/_/g, " ")}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {workoutPlan.content?.notes && (
+                      <div className="rounded-lg bg-slate-800 p-4">
+                        <p className="text-sm text-slate-300">{workoutPlan.content.notes}</p>
+                      </div>
                     )}
                   </div>
+
+                  <div className="flex gap-2 pt-4">
+                    <Button asChild className="flex-1 bg-blue-500 hover:bg-blue-600">
+                      <Link href="/plan/workout">View Details</Link>
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="border-slate-700 hover:bg-slate-700"
+                      onClick={() => deletePlan("workout")}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-4 flex-1 flex flex-col justify-center">
+                  <p className="text-slate-400 text-center">No workout plan yet</p>
                   <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleGenerate("workout")}
+                    onClick={() => generatePlan("workout")}
                     disabled={generating === "workout"}
+                    className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
                   >
-                    {generating === "workout" ? (
-                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <RefreshCw className="size-4" aria-hidden="true" />
-                    )}
-                    Regenerate
+                    {generating === "workout" && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    {generating === "workout" ? "Generating..." : "Generate Workout Plan"}
                   </Button>
                 </div>
-                <Separator />
-                <WorkoutPlanView plan={plans.workout} />
-              </>
-            ) : (
-              <EmptyPlan
-                type="workout"
-                onGenerate={handleGenerate}
-                generating={generating === "workout"}
-              />
-            )}
-          </TabsContent>
-        </Tabs>
-      )}
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Regenerate All */}
+        {dietPlan && workoutPlan && (
+          <Card className="bg-slate-800/50 border-slate-700">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-semibold text-white">Want to update your plans?</p>
+                  <p className="text-sm text-slate-400 mt-1">
+                    Our AI will regenerate personalized plans based on your latest profile
+                  </p>
+                </div>
+                <Button
+                  onClick={() => {
+                    if (confirm("Regenerate both plans?")) {
+                      generatePlan("diet");
+                      generatePlan("workout");
+                    }
+                  }}
+                  disabled={generating}
+                  className="bg-gradient-to-r from-orange-500 to-blue-500 hover:from-orange-600 hover:to-blue-600"
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Regenerate Plans
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }
