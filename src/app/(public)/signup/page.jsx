@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Flame, Loader2, ArrowRight, Zap, Target, Users } from "lucide-react";
+import { Flame, Loader2, ArrowRight, Zap, Target, Users, Home } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,9 +52,26 @@ export default function SignupPage() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center">
+      {/* Top Navigation for Mobile */}
+      <div className="absolute top-0 left-0 right-0 z-10 p-4 lg:hidden flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+            <Flame className="w-4 h-4" />
+          </div>
+          <span className="text-sm font-bold text-white">AI Fitness Coach</span>
+        </Link>
+      </div>
+
       <div className="w-full h-screen flex">
         {/* Left Side - Copy */}
-        <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-12">
+        <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-12 relative">
+          <Link href="/" className="absolute top-6 left-6 flex items-center gap-2 hover:opacity-80 transition">
+            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+              <Home className="w-6 h-6" />
+            </div>
+            <span className="text-white font-semibold">Home</span>
+          </Link>
+
           <div className="mb-12">
             <div className="flex items-center gap-3 mb-8">
               <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
@@ -176,7 +193,7 @@ export default function SignupPage() {
               <Button
                 type="submit"
                 disabled={pending}
-                className="w-full mt-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-semibold py-2.5"
+                className="w-full mt-6 h-11 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
               >
                 {pending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                 {pending ? "Creating account…" : "Get Started Free"}
@@ -187,13 +204,20 @@ export default function SignupPage() {
               </p>
             </form>
 
-            <div className="mt-6 text-center">
-              <p className="text-slate-400">
+            <div className="mt-6 space-y-3">
+              <p className="text-center text-slate-400">
                 Already have an account?{" "}
                 <Link href="/login" className="text-orange-500 hover:text-orange-400 font-semibold inline-flex items-center gap-1 transition">
                   Sign in <ArrowRight className="w-4 h-4" />
                 </Link>
               </p>
+
+              <div className="pt-3 border-t border-slate-700">
+                <Link href="/" className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-700 hover:border-orange-500/50 hover:bg-slate-800/50 text-slate-300 hover:text-orange-400 transition-all duration-200">
+                  <Home className="w-4 h-4" />
+                  <span className="font-medium">Back to Home</span>
+                </Link>
+              </div>
             </div>
 
             <div className="mt-6 pt-6 border-t border-slate-800">
