@@ -84,7 +84,36 @@ export const POST = async (request) => {
     })();
 
     // Return streaming response
-    return result.toAIStreamResponse();
+    if (result.toAIStreamResponse && typeof result.toAIStreamResponse === 'function') {
+      return result.toAIStreamResponse();
+    }
+
+    // Fallback: create a Response from the text
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        const text = result.text || '';
+        const chunks = text.split(' ');
+        let index = 0;
+
+        const sendChunk = () => {
+          if (index < chunks.length) {
+            const chunk = chunks[index] + (index < chunks.length - 1 ? ' ' : '');
+            controller.enqueue(encoder.encode(chunk));
+            index++;
+            setTimeout(sendChunk, 50);
+          } else {
+            controller.close();
+          }
+        };
+
+        sendChunk();
+      }
+    });
+
+    return new Response(stream, {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
   } catch (error) {
     console.error("Chat API error:", error);
     return Response.json(
