@@ -1,307 +1,275 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Zap, TrendingUp, Users, CheckCircle, Star, Flame, Dumbbell, Apple, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BoomerangVideoBg } from "@/components/boomerang-video-bg";
+import { Badge } from "@/components/ui/badge";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
-      {/* Fixed Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 px-6 sm:px-10 md:px-14 py-4 sm:py-5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          {/* Logo */}
-          <div className="flex items-center gap-2.5">
-            <svg
-              viewBox="0 0 256 256"
-              className="w-6 h-6 text-[#191919]"
-              fill="currentColor"
-            >
-              <path d="M 144 256 L 27.598 256 L 144 139.598 Z" />
-              <path d="M 256 207.5 L 200 256 L 200 56 L 0 56 L 48 0 L 256 0 Z" />
-              <path d="M 0 204.402 L 0 112 L 92.402 112 Z" />
-            </svg>
-            <span className="text-[#191919] font-semibold text-base tracking-tight">
-              Build Lasting Relationships
-            </span>
+    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+      {/* Navbar */}
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-gray-800 bg-black/80 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-gradient-to-br from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+              <Flame className="w-5 h-5" />
+            </div>
+            <span className="font-bold text-lg">AI Fitness Coach</span>
           </div>
 
-          {/* Center Links - Hidden below md */}
           <div className="hidden md:flex items-center gap-8">
-            <a href="#product" className="text-sm text-[#191919]/70 hover:text-[#191919] transition-colors duration-200">
-              Product
-            </a>
-            <a href="#solutions" className="text-sm text-[#191919]/70 hover:text-[#191919] transition-colors duration-200">
-              Solutions
-            </a>
-            <a href="#pricing" className="text-sm text-[#191919]/70 hover:text-[#191919] transition-colors duration-200">
-              Pricing
-            </a>
-            <a href="#company" className="text-sm text-[#191919]/70 hover:text-[#191919] transition-colors duration-200">
-              Company
-            </a>
+            <a href="#features" className="text-sm text-gray-400 hover:text-white transition">Features</a>
+            <a href="#how-it-works" className="text-sm text-gray-400 hover:text-white transition">How It Works</a>
+            <a href="#pricing" className="text-sm text-gray-400 hover:text-white transition">Pricing</a>
           </div>
 
-          {/* CTA Button */}
-          <Button
-            asChild
-            className="px-5 py-2.5 bg-[#191919] text-white text-sm font-medium rounded-lg hover:bg-[#191919]/90 transition-colors duration-200"
-          >
-            <Link href="/signup">Book A Demo</Link>
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/login">Sign In</Link>
+            </Button>
+            <Button asChild size="sm" className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600">
+              <Link href="/signup">Get Started</Link>
+            </Button>
+          </div>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section className="relative flex flex-col items-center overflow-hidden h-screen">
-        {/* Video Background */}
-        <BoomerangVideoBg />
-
-        {/* Hero Content */}
-        <div className="relative z-10 flex flex-col items-center pt-24 sm:pt-26 md:pt-32 px-4 sm:px-6">
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-[1.1] tracking-tighter text-[#191919] font-normal text-center max-w-3xl">
-            Build lasting<br />relationships.
-          </h1>
-
-          <p className="mt-5 sm:mt-6 md:mt-8 max-w-sm sm:max-w-md text-sm md:text-base text-[#191919]/70 leading-relaxed text-center">
-            Conversational AI platform for modern financial institutions — agents that handle the full borrower lifecycle across email, SMS, and voice.
-          </p>
-
-          <Button
-            asChild
-            className="mt-6 sm:mt-8 md:mt-10 px-6 sm:px-8 py-3 sm:py-3.5 bg-[#191919] text-white font-medium rounded-lg hover:bg-[#191919]/90 transition-colors duration-200"
-          >
-            <Link href="/signup">Book A Demo</Link>
-          </Button>
+      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div className="absolute inset-0 -z-10">
+          <div className="absolute top-20 left-1/4 w-96 h-96 bg-red-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute top-40 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl"></div>
         </div>
 
-        {/* Bottom Info Panel */}
-        <div className="relative z-10 mt-auto w-full max-w-5xl px-4 sm:px-6">
-          <div className="bg-white/90 backdrop-blur-sm border border-gray-200 border-b-0 pt-8 sm:pt-12 md:pt-16 px-5 sm:px-8 md:px-12 pb-0 shadow-sm">
-            {/* Row 1 - What Do We Do */}
-            <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-16 mb-6 sm:mb-8 md:mb-10">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#191919]/50 font-medium">
-                  WHAT DO WE DO?
-                </p>
-                <h2 className="mt-3 text-2xl sm:text-3xl md:text-4xl font-serif font-normal leading-tight tracking-tight text-[#191919]">
-                  Conversations that<br />build momentum
-                </h2>
-              </div>
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <Badge className="mb-4 bg-gray-900 text-orange-400 border-orange-500/30">
+              <Zap className="w-3 h-3 mr-2" />
+              AI-Powered Fitness Training
+            </Badge>
 
-              <div className="text-sm md:text-[15px] text-[#191919]/70 leading-relaxed md:flex md:items-end">
-                <p>
-                  Conversational AI built for regulated financial institutions. Agents that hold a real conversation, plug into the systems you run, and show their work.
-                </p>
-              </div>
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight mb-6">
+              Your Personal AI<br />
+              <span className="bg-gradient-to-r from-red-500 to-orange-500 bg-clip-text text-transparent">Fitness Coach</span>
+            </h1>
+
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-8">
+              Get personalized workout plans, nutrition guidance, and real-time coaching from AI. Achieve your fitness goals faster with data-driven insights and 24/7 support.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild size="lg" className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600">
+                <Link href="/signup">Start Your Journey</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-gray-700 hover:bg-gray-900">
+                <Link href="#demo">Watch Demo</Link>
+              </Button>
             </div>
+          </div>
 
-            {/* Hairline Divider */}
-            <div className="h-px bg-gray-200 w-full" />
-
-            {/* Row 2 - Features */}
-            <div className="grid sm:grid-cols-3 gap-2 md:gap-3 py-6 sm:py-8 md:py-10">
-              {[
-                { num: "01", label: "Conversational" },
-                { num: "02", label: "Connected" },
-                { num: "03", label: "Compliant" },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  className="group bg-[#F4F3F3] hover:bg-[#eaeaea] transition-all duration-200 cursor-pointer px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-[#191919]/40 text-sm font-medium">
-                      {item.num}
-                    </span>
-                    <span className="text-[#191919]/30 text-sm">/</span>
-                    <span className="font-medium text-[#191919] text-sm">
-                      {item.label}
-                    </span>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-gray-700 group-hover:translate-x-0.5 transition-all duration-200" />
-                </div>
-              ))}
+          {/* Hero Image Placeholder */}
+          <div className="relative rounded-2xl overflow-hidden border border-gray-800 bg-gradient-to-b from-gray-900 to-black p-8 sm:p-12">
+            <div className="aspect-video bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg flex items-center justify-center">
+              <div className="text-center">
+                <Dumbbell className="w-16 h-16 mx-auto text-gray-700 mb-4" />
+                <p className="text-gray-500">Replace with your demo image</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section id="product" className="py-20 px-4 sm:px-6 bg-gradient-to-b from-white to-gray-50">
+      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gray-600 font-medium mb-4">
-              CAPABILITIES
-            </p>
-            <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif font-normal text-[#191919] mb-4 leading-tight">
-              Built for real conversations
-            </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Everything you need to deploy conversational AI in regulated environments
-            </p>
+            <h2 className="text-4xl font-bold mb-4">Everything You Need to Succeed</h2>
+            <p className="text-xl text-gray-400">Comprehensive tools powered by AI to transform your fitness journey</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 md:gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
-                title: "Multi-channel Conversations",
-                description: "Email, SMS, voice, and web. One model. Same personality and knowledge.",
+                icon: Target,
+                title: "AI Workout Plans",
+                desc: "Personalized routines tailored to your goals, experience level, and available equipment"
               },
               {
-                title: "Regulatory Compliance",
-                description: "Built-in compliance tracking. Every decision is logged and explainable.",
+                icon: Apple,
+                title: "Nutrition Coaching",
+                desc: "Custom meal plans optimized for your calorie and macro targets aligned with your workouts"
               },
               {
-                title: "System Integration",
-                description: "Connect to your core systems. Read and write data in real-time.",
+                icon: Zap,
+                title: "24/7 AI Coach",
+                desc: "Ask questions anytime. Get instant answers about form, nutrition, recovery, and motivation"
               },
               {
-                title: "Knowledge Management",
-                description: "Upload your docs. The model learns them and uses them accurately.",
+                icon: TrendingUp,
+                title: "Progress Tracking",
+                desc: "Visual progress reports, body composition analysis, and AI-generated insights each week"
               },
               {
-                title: "Performance Monitoring",
-                description: "Real-time dashboards. See what's working and where agents struggle.",
+                icon: Flame,
+                title: "Habit Building",
+                desc: "Daily habit tracking, streak monitoring, and intelligent reminders to keep you accountable"
               },
               {
-                title: "Human Handoff",
-                description: "When it's needed. Seamless transition to your team.",
+                icon: Users,
+                title: "Community Support",
+                desc: "Connect with others on their fitness journey and share achievements and progress photos"
               },
             ].map((feature, i) => (
-              <div key={i} className="p-6 md:p-8 border border-gray-200 hover:border-gray-400 hover:shadow-lg transition-all duration-300">
-                <h3 className="font-semibold text-[#191919] mb-3">{feature.title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
+              <div key={i} className="p-6 rounded-xl border border-gray-800 hover:border-orange-500/50 transition bg-gradient-to-br from-gray-900 to-black">
+                <feature.icon className="w-8 h-8 text-orange-500 mb-4" />
+                <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+                <p className="text-gray-400">{feature.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Solutions Section */}
-      <section id="solutions" className="py-20 px-4 sm:px-6">
+      {/* How It Works */}
+      <section id="how-it-works" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold mb-16 text-center">How It Works</h2>
+
+          <div className="grid md:grid-cols-4 gap-8 mb-12">
+            {[
+              { num: "1", title: "Complete Profile", desc: "Tell us your goals, experience level, and preferences" },
+              { num: "2", title: "Get Your Plan", desc: "AI generates personalized workout and nutrition plans" },
+              { num: "3", title: "Log Your Progress", desc: "Track workouts, meals, and take weekly progress photos" },
+              { num: "4", title: "Level Up", desc: "Get AI feedback and adjust your plans for continuous improvement" },
+            ].map((step, i) => (
+              <div key={i} className="text-center">
+                <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 text-lg font-bold">
+                  {step.num}
+                </div>
+                <h3 className="font-semibold text-lg mb-2">{step.title}</h3>
+                <p className="text-gray-400 text-sm">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold mb-16 text-center">Loved by Fitness Enthusiasts</h2>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                name: "Sarah Chen",
+                role: "Lost 25lbs in 3 months",
+                text: "The AI coach understood my busy schedule and gave me workouts I could actually stick to. The personalized meal plans made nutrition simple."
+              },
+              {
+                name: "Marcus Johnson",
+                role: "Built 5lbs of muscle",
+                text: "Having an AI coach available 24/7 kept me accountable. The form tips through video analysis were game-changing for my strength gains."
+              },
+              {
+                name: "Emma Rodriguez",
+                role: "Competed in first fitness show",
+                text: "From beginner to competitor - the AI adapted my training perfectly through each phase of my prep. Couldn't have done it without this."
+              },
+            ].map((testimonial, i) => (
+              <div key={i} className="p-6 rounded-xl border border-gray-800 bg-gradient-to-br from-gray-900 to-black">
+                <div className="flex gap-1 mb-4">
+                  {[...Array(5)].map((_, j) => (
+                    <Star key={j} className="w-4 h-4 fill-orange-500 text-orange-500" />
+                  ))}
+                </div>
+                <p className="text-gray-300 mb-4">{testimonial.text}</p>
+                <div>
+                  <p className="font-semibold">{testimonial.name}</p>
+                  <p className="text-sm text-orange-500">{testimonial.role}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gray-600 font-medium mb-4">
-              USE CASES
-            </p>
-            <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif font-normal text-[#191919] mb-4 leading-tight">
-              Solutions for every stage
-            </h2>
+            <h2 className="text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
+            <p className="text-xl text-gray-400">Start free. Scale as you grow.</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                title: "Borrower Onboarding",
-                description: "Guide applicants through the entire process. Collect info, verify documents, answer questions.",
-              },
-              {
-                title: "Account Support",
-                description: "24/7 support for payments, balances, statements, and common questions.",
-              },
-              {
-                title: "Collections",
-                description: "Respectful, compliant outreach. Increase recovery rates with conversational engagement.",
-              },
-            ].map((solution, i) => (
-              <div key={i} className="p-8 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200 group hover:border-gray-400 transition-all duration-300">
-                <h3 className="font-semibold text-[#191919] text-lg mb-3">
-                  {solution.title}
-                </h3>
-                <p className="text-gray-700 text-sm leading-relaxed mb-6">
-                  {solution.description}
-                </p>
-                <a href="#" className="flex items-center gap-2 text-sm font-medium text-gray-900 group-hover:gap-3 transition-all duration-200">
-                  Learn more <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section id="pricing" className="py-20 px-4 sm:px-6 bg-gray-50">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gray-600 font-medium mb-4">
-              PRICING
-            </p>
-            <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif font-normal text-[#191919] mb-4 leading-tight">
-              Plans that scale with you
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-            {[
-              {
                 name: "Starter",
-                price: "Custom",
-                description: "For pilots and proof-of-concept",
-                features: ["Up to 1,000 conversations/month", "2 channels", "Basic reporting"],
+                price: "Free",
+                period: "Forever",
+                features: [
+                  "AI fitness assessment",
+                  "Basic workout plan",
+                  "Habit tracking",
+                  "1 chat per day",
+                  "Limited progress photos"
+                ]
               },
               {
-                name: "Growth",
-                price: "Custom",
-                description: "For scaling operations",
+                name: "Coach",
+                price: "$9.99",
+                period: "/month",
                 features: [
-                  "Up to 100,000 conversations/month",
-                  "All channels",
+                  "Everything in Starter",
+                  "Unlimited AI chats",
+                  "Personalized meal plans",
+                  "Weekly AI insights",
+                  "Unlimited progress photos",
+                  "Form analysis videos",
+                  "Meal database access"
+                ],
+                highlight: true
+              },
+              {
+                name: "Elite",
+                price: "$19.99",
+                period: "/month",
+                features: [
+                  "Everything in Coach",
+                  "Weekly plan adjustments",
+                  "Priority AI responses",
                   "Advanced analytics",
-                  "Priority support",
-                ],
-                highlighted: true,
-              },
-              {
-                name: "Enterprise",
-                price: "Custom",
-                description: "For high-volume deployments",
-                features: [
-                  "Unlimited conversations",
-                  "Custom integrations",
-                  "Dedicated support",
-                  "SLAs & compliance audit",
-                ],
+                  "Export data & reports",
+                  "No ads",
+                  "API access"
+                ]
               },
             ].map((plan, i) => (
               <div
                 key={i}
-                className={`p-8 rounded-lg border transition-all duration-300 ${
-                  plan.highlighted
-                    ? "bg-gradient-to-br from-gray-900 to-gray-800 border-gray-700 text-white shadow-xl"
-                    : "bg-white border-gray-200 hover:border-gray-400"
+                className={`p-8 rounded-xl border transition ${
+                  plan.highlight
+                    ? "border-orange-500 bg-gradient-to-br from-orange-500/10 to-red-500/10 scale-105"
+                    : "border-gray-800 bg-gradient-to-br from-gray-900 to-black"
                 }`}
               >
-                <h3 className={`text-2xl font-semibold mb-2 ${plan.highlighted ? "text-white" : "text-[#191919]"}`}>
-                  {plan.name}
-                </h3>
-                <p className={`text-sm mb-4 ${plan.highlighted ? "text-gray-400" : "text-gray-600"}`}>
-                  {plan.description}
-                </p>
-                <p className={`text-3xl font-semibold mb-6 ${plan.highlighted ? "text-white" : "text-[#191919]"}`}>
-                  {plan.price}
-                </p>
-                <Button
-                  asChild
-                  className={`w-full mb-8 ${
-                    plan.highlighted
-                      ? "bg-white text-gray-900 hover:bg-gray-100"
-                      : "bg-[#191919] text-white hover:bg-[#191919]/90"
-                  }`}
-                >
-                  <Link href="/signup">Get started</Link>
+                {plan.highlight && (
+                  <Badge className="mb-4 bg-orange-500 text-white">Most Popular</Badge>
+                )}
+                <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
+                <div className="mb-6">
+                  <span className="text-4xl font-bold">{plan.price}</span>
+                  <span className="text-gray-400 ml-2">{plan.period}</span>
+                </div>
+                <Button asChild className={`w-full mb-8 ${plan.highlight ? "bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600" : "border-gray-700"}`} variant={plan.highlight ? "default" : "outline"}>
+                  <Link href="/signup">Get Started</Link>
                 </Button>
                 <ul className="space-y-3">
                   {plan.features.map((feature, j) => (
-                    <li
-                      key={j}
-                      className={`flex items-center gap-3 text-sm ${
-                        plan.highlighted ? "text-gray-300" : "text-gray-700"
-                      }`}
-                    >
-                      <Check className="w-4 h-4 flex-shrink-0" />
+                    <li key={j} className="flex items-center gap-3 text-gray-300">
+                      <CheckCircle className="w-5 h-5 text-orange-500 flex-shrink-0" />
                       {feature}
                     </li>
                   ))}
@@ -313,33 +281,54 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 bg-[#191919]">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif font-normal text-white mb-6 leading-tight">
-            Ready to transform your customer relationships?
-          </h2>
-          <p className="text-lg text-white/70 mb-8 max-w-2xl mx-auto">
-            Join financial institutions building better borrower relationships with conversational AI.
-          </p>
-          <Button
-            asChild
-            className="px-6 sm:px-8 py-3 sm:py-3.5 bg-white text-[#191919] font-medium rounded-lg hover:bg-gray-100 transition-colors duration-200"
-          >
-            <Link href="/signup">Book A Demo</Link>
+          <h2 className="text-5xl font-bold mb-6">Transform Your Body. Transform Your Life.</h2>
+          <p className="text-xl text-gray-400 mb-8">Join thousands achieving their fitness goals with AI coaching.</p>
+          <Button asChild size="lg" className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600">
+            <Link href="/signup">Start Your Free Trial Today</Link>
           </Button>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-black text-gray-400 py-12 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <p className="text-sm mb-4">
-            © 2026 Boomerang. Conversational AI for financial institutions.
-          </p>
-          <div className="flex justify-center gap-6 text-sm">
-            <a href="#" className="hover:text-white transition">Privacy</a>
-            <a href="#" className="hover:text-white transition">Terms</a>
-            <a href="#" className="hover:text-white transition">Contact</a>
+      <footer className="border-t border-gray-800 py-12 px-4 sm:px-6 lg:px-8 bg-black">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Flame className="w-5 h-5 text-orange-500" />
+                <span className="font-bold">AI Fitness Coach</span>
+              </div>
+              <p className="text-gray-400 text-sm">Your personal AI fitness coach available 24/7</p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Product</h4>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li><a href="#" className="hover:text-white transition">Features</a></li>
+                <li><a href="#" className="hover:text-white transition">Pricing</a></li>
+                <li><a href="#" className="hover:text-white transition">Security</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Company</h4>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li><a href="#" className="hover:text-white transition">About</a></li>
+                <li><a href="#" className="hover:text-white transition">Blog</a></li>
+                <li><a href="#" className="hover:text-white transition">Careers</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Legal</h4>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li><a href="#" className="hover:text-white transition">Privacy</a></li>
+                <li><a href="#" className="hover:text-white transition">Terms</a></li>
+                <li><a href="#" className="hover:text-white transition">Contact</a></li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
+            <p>&copy; 2024 AI Fitness Coach. All rights reserved.</p>
           </div>
         </div>
       </footer>

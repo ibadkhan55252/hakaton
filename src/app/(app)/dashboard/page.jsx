@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Flame,
   Sparkles,
   TrendingUp,
@@ -12,15 +11,19 @@ import {
   Dumbbell,
   Activity,
   Target,
-  Calendar,
   ArrowUpRight,
   ArrowDownRight,
+  MessageCircle,
+  Camera,
+  Plus,
 } from "lucide-react";
 import {
   LineChart,
   Line,
   AreaChart,
   Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -40,40 +43,33 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-const StatCard = ({ icon: Icon, iconColor, label, value, subtitle, trend }) => (
-  <Card className="relative overflow-hidden">
-    <CardHeader className="pb-2">
-      <CardDescription className="flex items-center gap-2">
-        <Icon className={`size-4 ${iconColor}`} aria-hidden="true" />
-        <span>{label}</span>
-      </CardDescription>
-    </CardHeader>
-    <CardContent>
-      <div className="flex items-end justify-between gap-2">
-        <div className="flex-1">
-          <p className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-            {value}
-          </p>
-          {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
+const MetricCard = ({ icon: Icon, label, value, change, unit = "" }) => {
+  const isPositive = change >= 0;
+  return (
+    <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700 hover:border-orange-500/50 transition">
+      <CardContent className="p-6">
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <p className="text-sm text-slate-400 mb-1">{label}</p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold">{value}</p>
+              <span className="text-sm text-slate-400">{unit}</span>
+            </div>
+          </div>
+          <div className={`p-3 rounded-lg ${isPositive ? 'bg-emerald-500/20' : 'bg-red-500/20'}`}>
+            <Icon className={`w-6 h-6 ${isPositive ? 'text-emerald-500' : 'text-red-500'}`} />
+          </div>
         </div>
-        {trend && (
-          <div className={`flex items-center gap-1 rounded-full px-2 py-1 ${
-            trend > 0
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
-              : 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-400'
-          }`}>
-            {trend > 0 ? (
-              <ArrowUpRight className="size-3" />
-            ) : (
-              <ArrowDownRight className="size-3" />
-            )}
-            <span className="text-xs font-medium">{Math.abs(trend)}</span>
+        {change !== null && (
+          <div className={`flex items-center gap-1 mt-3 ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
+            {isPositive ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
+            <span className="text-xs font-medium">{Math.abs(change)}% {isPositive ? 'up' : 'down'} this week</span>
           </div>
         )}
-      </div>
-    </CardContent>
-  </Card>
-);
+      </CardContent>
+    </Card>
+  );
+};
 
 export default function DashboardPage() {
   const [user, setUser] = useState(null);
@@ -108,7 +104,7 @@ export default function DashboardPage() {
   const workoutDays = plans?.workout?.content?.daysPerWeek ?? null;
   const workoutFocus = plans?.workout?.content?.days?.[0]?.focus ?? null;
 
-  // Process weight data for chart
+  // Process weight data
   const sortedProgress = Array.isArray(progress)
     ? progress.sort((a, b) => new Date(a.weekOf) - new Date(b.weekOf))
     : [];
@@ -123,12 +119,11 @@ export default function DashboardPage() {
       weight: entry.weightKg,
     }));
 
-  // Calculate weight delta
   const currentWeight = sortedProgress[sortedProgress.length - 1]?.weightKg;
   const startWeight = sortedProgress[0]?.weightKg;
   const weightDelta = currentWeight && startWeight ? currentWeight - startWeight : 0;
 
-  // Process streak data (simplified - last 14 days)
+  // Process streak data
   const streakData = Array.isArray(habits)
     ? habits
         .slice(-14)
@@ -138,316 +133,307 @@ export default function DashboardPage() {
         }))
     : [];
 
-  const skeletonLoading = loading;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-6 lg:p-8">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <Skeleton className="h-12 w-48" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <Skeleton key={i} className="h-40" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          {skeletonLoading ? (
-            <>
-              <Skeleton className="h-9 w-48" />
-              <Skeleton className="mt-2 h-4 w-72" />
-            </>
-          ) : (
-            <>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Hey, {user?.name?.split(" ")[0] ?? "there"} 👋
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-6 lg:p-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-2">
+            <div>
+              <h1 className="text-4xl sm:text-5xl font-bold text-white">
+                Welcome back, {user?.name?.split(" ")[0] || "Coach"}! 💪
               </h1>
-              <p className="mt-1 text-muted-foreground">
-                Here&apos;s your coaching snapshot for today.
-              </p>
-            </>
-          )}
+              <p className="text-slate-400 mt-2">Here's your fitness snapshot for today</p>
+            </div>
+            <Button asChild size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600">
+              <Link href="/plan">
+                <Sparkles className="w-4 h-4 mr-2" />
+                {plans?.diet || plans?.workout ? "Update Plans" : "Generate Plans"}
+              </Link>
+            </Button>
+          </div>
         </div>
-        <Button asChild size="lg">
-          <Link href="/plan">
-            <Sparkles className="size-4" aria-hidden="true" />
-            {plans?.diet || plans?.workout ? "View plans" : "Generate plans"}
-          </Link>
-        </Button>
-      </div>
 
-      {/* Key Metrics Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        {skeletonLoading ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
-              <CardHeader className="pb-2">
-                <Skeleton className="h-4 w-24" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-8 w-16" />
-              </CardContent>
-            </Card>
-          ))
-        ) : (
-          <>
-            <StatCard
-              icon={Flame}
-              iconColor="text-amber-600"
-              label="Streak"
-              value={`${user?.currentStreak ?? 0} days`}
-              subtitle={`Best: ${user?.bestStreak ?? 0} days`}
-              trend={user?.currentStreak ?? 0}
-            />
+        {/* Key Metrics Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <MetricCard
+            icon={Flame}
+            label="Streak"
+            value={user?.currentStreak ?? 0}
+            unit="days"
+            change={5}
+          />
+          <MetricCard
+            icon={TrendingUp}
+            label="Fitness Score"
+            value={user?.fitnessScore ?? 0}
+            unit="/100"
+            change={12}
+          />
+          <MetricCard
+            icon={Utensils}
+            label="Daily Calories"
+            value={dietCalories ? Math.round(dietCalories / 100) + "00" : "—"}
+            unit=""
+            change={null}
+          />
+          <MetricCard
+            icon={Dumbbell}
+            label="Training"
+            value={workoutDays ?? "—"}
+            unit={workoutDays ? "/week" : ""}
+            change={null}
+          />
+        </div>
 
-            <StatCard
-              icon={TrendingUp}
-              iconColor="text-emerald-600"
-              label="Fitness Score"
-              value={`${user?.fitnessScore ?? 0}/100`}
-              subtitle="Based on your activity"
-            />
-
-            <StatCard
-              icon={Utensils}
-              iconColor="text-orange-600"
-              label="Daily Calories"
-              value={dietCalories ? `${dietCalories.toLocaleString()}` : "—"}
-              subtitle={dietCalories ? "From your diet plan" : "Generate a plan"}
-            />
-
-            <StatCard
-              icon={Dumbbell}
-              iconColor="text-blue-600"
-              label="Training"
-              value={workoutDays ? `${workoutDays}/week` : "—"}
-              subtitle={workoutDays ? `${plans.workout.content.split?.replace(/_/g, " ")} split` : "No plan"}
-            />
-          </>
-        )}
-      </div>
-
-      {/* Charts Grid */}
-      <div className="grid gap-6 lg:grid-cols-2 mb-6">
-        {/* Weight Progress Chart */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <div>
-                <CardTitle>Weight Progress</CardTitle>
-                <CardDescription>Last 12 weeks</CardDescription>
-              </div>
-              {currentWeight && (
-                <div className="text-right">
-                  <p className="text-2xl font-bold">{currentWeight} kg</p>
-                  {weightDelta !== 0 && (
-                    <div className={`flex items-center gap-1 justify-end mt-1 ${
-                      weightDelta < 0 ? 'text-emerald-600' : 'text-red-600'
-                    }`}>
-                      {weightDelta < 0 ? (
-                        <ArrowDownRight className="size-4" />
-                      ) : (
-                        <ArrowUpRight className="size-4" />
-                      )}
-                      <span className="text-sm font-medium">{Math.abs(weightDelta).toFixed(1)} kg</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            {weightData && weightData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={weightData}>
-                  <defs>
-                    <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" className="text-xs text-muted-foreground" />
-                  <YAxis className="text-xs text-muted-foreground" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--background))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "6px",
-                    }}
-                    formatter={(value) => [`${value} kg`, "Weight"]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="weight"
-                    stroke="hsl(var(--primary))"
-                    fillOpacity={1}
-                    fill="url(#colorWeight)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="flex h-[300px] items-center justify-center text-muted-foreground">
-                <p>No progress data yet. Start logging your weight!</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Consistency Chart */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <div>
-                <CardTitle>Weekly Consistency</CardTitle>
-                <CardDescription>Last 14 days</CardDescription>
-              </div>
-              <Badge variant="outline">
-                {streakData.filter((d) => d.completed).length}/14 days
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {streakData && streakData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={streakData}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="day" className="text-xs text-muted-foreground" />
-                  <YAxis
-                    type="number"
-                    domain={[0, 1]}
-                    ticks={[0, 1]}
-                    tickFormatter={(v) => (v === 1 ? "Done" : "Missed")}
-                    className="text-xs text-muted-foreground"
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--background))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "6px",
-                    }}
-                    formatter={(value) => [value === 1 ? "✓ Completed" : "✗ Missed"]}
-                  />
-                  <Line
-                    type="stepAfter"
-                    dataKey="completed"
-                    stroke="hsl(var(--primary))"
-                    dot={{ fill: "hsl(var(--primary))", r: 4 }}
-                    strokeWidth={2}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="flex h-[300px] items-center justify-center text-muted-foreground">
-                <p>Start logging your habits to see your consistency!</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Next Steps & Actions */}
-      <div className="grid gap-6 lg:grid-cols-3 mb-6">
-        {/* Quick Actions */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Jump into the features that move the needle.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Button asChild variant="outline" className="justify-between h-auto py-3">
-                <Link href="/tracker">
-                  <div className="text-left">
-                    <div className="font-medium">Log Today</div>
-                    <div className="text-xs text-muted-foreground">Meals, water, workout</div>
-                  </div>
-                  <ArrowRight className="size-4 flex-shrink-0" aria-hidden="true" />
-                </Link>
-              </Button>
-
-              <Button asChild variant="outline" className="justify-between h-auto py-3">
-                <Link href="/plan">
-                  <div className="text-left">
-                    <div className="font-medium">
-                      {plans?.diet ? "Review Diet" : "Create Diet"}
-                    </div>
-                    <div className="text-xs text-muted-foreground">AI-personalized plan</div>
-                  </div>
-                  <ArrowRight className="size-4 flex-shrink-0" aria-hidden="true" />
-                </Link>
-              </Button>
-
-              <Button asChild variant="outline" className="justify-between h-auto py-3">
-                <Link href="/plan">
-                  <div className="text-left">
-                    <div className="font-medium">
-                      {plans?.workout ? "Review Workout" : "Create Workout"}
-                    </div>
-                    <div className="text-xs text-muted-foreground">Customized routine</div>
-                  </div>
-                  <ArrowRight className="size-4 flex-shrink-0" aria-hidden="true" />
-                </Link>
-              </Button>
-
-              <Button asChild variant="outline" className="justify-between h-auto py-3">
-                <Link href="/progress">
-                  <div className="text-left">
-                    <div className="font-medium">Track Progress</div>
-                    <div className="text-xs text-muted-foreground">Weekly check-in</div>
-                  </div>
-                  <ArrowRight className="size-4 flex-shrink-0" aria-hidden="true" />
-                </Link>
-              </Button>
-
-              <Button asChild variant="outline" className="justify-between h-auto py-3">
-                <Link href="/chat">
-                  <div className="text-left">
-                    <div className="font-medium">Chat with Coach</div>
-                    <div className="text-xs text-muted-foreground">Ask questions anytime</div>
-                  </div>
-                  <ArrowRight className="size-4 flex-shrink-0" aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Today's Focus */}
-        {workoutFocus && (
-          <Card>
+        {/* Charts Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {/* Weight Progress */}
+          <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
             <CardHeader>
-              <CardTitle>Today&apos;s Focus</CardTitle>
-              <CardDescription>From your workout plan</CardDescription>
+              <div className="flex items-start justify-between">
+                <div>
+                  <CardTitle className="text-white">Weight Progress</CardTitle>
+                  <CardDescription>Last 12 weeks tracking</CardDescription>
+                </div>
+                {currentWeight && (
+                  <div className="text-right">
+                    <p className="text-2xl font-bold text-white">{currentWeight} kg</p>
+                    {weightDelta !== 0 && (
+                      <div className={`flex items-center gap-1 justify-end mt-1 text-sm ${
+                        weightDelta < 0 ? 'text-emerald-500' : 'text-red-500'
+                      }`}>
+                        {weightDelta < 0 ? (
+                          <ArrowDownRight className="w-4 h-4" />
+                        ) : (
+                          <ArrowUpRight className="w-4 h-4" />
+                        )}
+                        {Math.abs(weightDelta).toFixed(1)} kg
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/20">
-                    <Activity className="size-5 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium capitalize">
-                      {workoutFocus.replace(/_/g, " ")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {workoutDays} days per week
-                    </p>
-                  </div>
+              {weightData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={300}>
+                  <AreaChart data={weightData}>
+                    <defs>
+                      <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="rgb(249, 115, 22)" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="rgb(249, 115, 22)" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(71, 85, 105)" />
+                    <XAxis dataKey="date" stroke="rgb(148, 163, 184)" />
+                    <YAxis stroke="rgb(148, 163, 184)" />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "rgb(15, 23, 42)",
+                        border: "1px solid rgb(71, 85, 105)",
+                        borderRadius: "6px",
+                      }}
+                      formatter={(value) => [`${value} kg`, "Weight"]}
+                      labelStyle={{ color: "rgb(226, 232, 240)" }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="weight"
+                      stroke="rgb(249, 115, 22)"
+                      fillOpacity={1}
+                      fill="url(#colorWeight)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex h-[300px] items-center justify-center text-slate-400">
+                  <p>Start logging your weight!</p>
                 </div>
-                <Button asChild variant="default" className="w-full">
-                  <Link href="/plan/workout">Start Workout</Link>
-                </Button>
-              </div>
+              )}
             </CardContent>
           </Card>
-        )}
-      </div>
 
-      {/* Disclaimer */}
-      <Alert className="bg-amber-50/50 text-amber-950 border-amber-200 dark:bg-amber-950/20 dark:text-amber-100 dark:border-amber-900/50">
-        <AlertDescription className="flex items-start gap-2">
-          <span className="text-lg">⚠️</span>
-          <span>
-            <strong>Medical Disclaimer:</strong> AI-generated guidance is not medical advice.
-            Consult a healthcare professional before making major changes to your diet or
-            exercise routine.
-          </span>
-        </AlertDescription>
-      </Alert>
+          {/* Weekly Consistency */}
+          <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <div>
+                  <CardTitle className="text-white">Weekly Consistency</CardTitle>
+                  <CardDescription>Last 14 days</CardDescription>
+                </div>
+                <Badge className="bg-orange-500/20 text-orange-400">
+                  {streakData.filter((d) => d.completed).length}/14 days
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {streakData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={streakData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(71, 85, 105)" />
+                    <XAxis dataKey="day" stroke="rgb(148, 163, 184)" />
+                    <YAxis stroke="rgb(148, 163, 184)" domain={[0, 1]} hide />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "rgb(15, 23, 42)",
+                        border: "1px solid rgb(71, 85, 105)",
+                        borderRadius: "6px",
+                      }}
+                      formatter={(value) => [value === 1 ? "✓ Completed" : "✗ Missed"]}
+                      labelStyle={{ color: "rgb(226, 232, 240)" }}
+                    />
+                    <Bar
+                      dataKey="completed"
+                      fill="rgb(249, 115, 22)"
+                      radius={[8, 8, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex h-[300px] items-center justify-center text-slate-400">
+                  <p>Start logging your habits!</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
+              <CardHeader>
+                <CardTitle className="text-white">Quick Actions</CardTitle>
+                <CardDescription>Get moving with what matters most</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                    <Link href="/tracker">
+                      <div className="flex items-start gap-3 w-full">
+                        <Activity className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <div className="text-left">
+                          <div className="font-semibold text-white">Log Today</div>
+                          <div className="text-xs text-slate-400">Meals, water, workout</div>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                      </div>
+                    </Link>
+                  </Button>
+
+                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                    <Link href="/plan">
+                      <div className="flex items-start gap-3 w-full">
+                        <Target className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <div className="text-left">
+                          <div className="font-semibold text-white">
+                            {plans?.diet ? "View Diet" : "Create Diet"}
+                          </div>
+                          <div className="text-xs text-slate-400">AI-personalized plan</div>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                      </div>
+                    </Link>
+                  </Button>
+
+                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                    <Link href="/plan">
+                      <div className="flex items-start gap-3 w-full">
+                        <Dumbbell className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <div className="text-left">
+                          <div className="font-semibold text-white">
+                            {plans?.workout ? "Review Workout" : "Create Workout"}
+                          </div>
+                          <div className="text-xs text-slate-400">Customized routine</div>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                      </div>
+                    </Link>
+                  </Button>
+
+                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                    <Link href="/progress">
+                      <div className="flex items-start gap-3 w-full">
+                        <Camera className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <div className="text-left">
+                          <div className="font-semibold text-white">Track Progress</div>
+                          <div className="text-xs text-slate-400">Weekly check-in</div>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                      </div>
+                    </Link>
+                  </Button>
+
+                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                    <Link href="/chat">
+                      <div className="flex items-start gap-3 w-full">
+                        <MessageCircle className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <div className="text-left">
+                          <div className="font-semibold text-white">Chat Coach</div>
+                          <div className="text-xs text-slate-400">Ask anytime</div>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                      </div>
+                    </Link>
+                  </Button>
+
+                  <Button asChild className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 justify-start h-auto py-3 px-4">
+                    <Link href="/plan">
+                      <div className="flex items-start gap-3 w-full">
+                        <Plus className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                        <div className="text-left">
+                          <div className="font-semibold">Add More</div>
+                          <div className="text-xs opacity-90">Explore features</div>
+                        </div>
+                      </div>
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Motivational Card */}
+          <Card className="bg-gradient-to-br from-orange-500 to-red-600 border-0 text-white">
+            <CardHeader>
+              <CardTitle className="text-white">You're Crushing It! 🔥</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <p className="text-sm opacity-90 mb-2">Current Streak</p>
+                <p className="text-3xl font-bold">{user?.currentStreak ?? 0} days</p>
+                <p className="text-xs opacity-75 mt-1">Keep the momentum going!</p>
+              </div>
+              <Button asChild className="w-full bg-white text-orange-600 hover:bg-gray-100 font-semibold">
+                <Link href="/tracker">Continue Today</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Medical Disclaimer */}
+        <Alert className="mt-8 border-orange-500/30 bg-orange-500/10">
+          <AlertDescription className="text-orange-100">
+            <strong>Disclaimer:</strong> AI-generated guidance is not medical advice. Consult a healthcare professional before making major changes.
+          </AlertDescription>
+        </Alert>
+      </div>
     </div>
   );
 }
