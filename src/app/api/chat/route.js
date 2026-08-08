@@ -63,35 +63,37 @@ export const POST = async (request) => {
         await AiUsageLog.create({
           userId: user._id,
           feature: "chat",
-          provider: "openai",
-          model: "gpt-4o-mini",
+          provider: "google",
+          model: "gemini-2.0-flash",
           promptTokens: result.usage?.promptTokens || 0,
           completionTokens: result.usage?.completionTokens || 0,
           latencyMs: Date.now() - startTime,
           success: true,
         });
 
-        // Save assistant response
-        await ChatMessage.create({
-          userId: user._id,
-          role: "assistant",
-          content: result.text || "",
-          tokenUsage: result.usage,
-        });
+        // For mock responses, save the text directly
+        if (result.isMock && typeof result.text === 'string') {
+          await ChatMessage.create({
+            userId: user._id,
+            role: "assistant",
+            content: result.text,
+            tokenUsage: result.usage,
+          });
+        }
       } catch (error) {
         console.error("Error logging chat:", error);
       }
     })();
 
-    // Return streaming response
+    // For real API responses with toAIStreamResponse method
     if (result.toAIStreamResponse && typeof result.toAIStreamResponse === 'function') {
       return result.toAIStreamResponse();
     }
 
-    // For mock responses, create a streaming response manually
-    if (result.isMock) {
+    // For mock responses or when toAIStreamResponse is not available
+    if (result.isMock && result.text && typeof result.text === 'string') {
       const encoder = new TextEncoder();
-      const text = String(result.text || '');
+      const text = result.text;
       const words = text.split(' ');
 
       const stream = new ReadableStream({
@@ -119,10 +121,12 @@ export const POST = async (request) => {
       });
     }
 
-    // Fallback: return text as-is
-    return new Response(result.text || '', {
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    });
+    // Fallback error response
+    console.error('Unexpected response format:', result);
+    return Response.json(
+      { error: 'Invalid response format from AI' },
+      { status: 500 }
+    );
   } catch (error) {
     console.error("Chat API error:", error);
     return Response.json(
