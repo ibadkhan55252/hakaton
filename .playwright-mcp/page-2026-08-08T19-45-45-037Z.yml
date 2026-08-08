@@ -1,0 +1,24 @@
+- generic [active] [ref=f3e1]:
+  - main [ref=f3e2]:
+    - generic [ref=f3e3]:
+      - generic [ref=f3e4]:
+        - generic [ref=f3e12]: Welcome back
+        - generic [ref=f3e13]: Log in to pick up where you left off
+      - generic [ref=f3e14]:
+        - generic [ref=f3e15]:
+          - generic [ref=f3e16]:
+            - generic [ref=f3e17]: Email
+            - textbox "Email" [ref=f3e18]:
+              - /placeholder: you@example.com
+          - generic [ref=f3e19]:
+            - generic [ref=f3e20]: Password
+            - textbox "Password" [ref=f3e21]:
+              - /placeholder: ••••••••
+          - button "Log in" [ref=f3e22] [cursor=pointer]
+        - paragraph [ref=f3e23]:
+          - text: New here?
+          - link "Create an account" [ref=f3e24] [cursor=pointer]:
+            - /url: /signup
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f3e30] [cursor=pointer]
+  - alert [ref=f3e34]

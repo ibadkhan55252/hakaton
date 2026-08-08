@@ -1,0 +1,96 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "AI Fitness Coach" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e14]:
+          - link "Features" [ref=e15] [cursor=pointer]:
+            - /url: "#features"
+          - link "How it works" [ref=e16] [cursor=pointer]:
+            - /url: "#how-it-works"
+        - generic [ref=e17]:
+          - link "Log in" [ref=e18] [cursor=pointer]:
+            - /url: /login
+          - link "Get started" [ref=e19] [cursor=pointer]:
+            - /url: /signup
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - generic [ref=e23]: AI-powered · built for real progress
+        - heading "Your AI coach for training & nutrition" [level=1] [ref=e24]
+        - paragraph [ref=e25]: Personalized diet and workout plans, daily habit streaks, weekly photo progress, and a chatbot that actually knows your plan — generated from your goals, not a generic template.
+        - generic [ref=e26]:
+          - link "Start free" [ref=e27] [cursor=pointer]:
+            - /url: /signup
+          - link "Log in" [ref=e28] [cursor=pointer]:
+            - /url: /login
+        - list [ref=e29]:
+          - listitem [ref=e30]: Streaks & fitness score
+          - listitem [ref=e36]: Progress photos
+          - listitem [ref=e40]: Workout splits
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - generic [ref=e60]:
+            - paragraph [ref=e61]: Today's session
+            - paragraph [ref=e62]: Push day · 45 min
+          - generic [ref=e63]: 12-day streak
+        - generic [ref=e64]:
+          - generic [ref=e65]:
+            - paragraph [ref=e66]: 2,240
+            - paragraph [ref=e67]: Calories
+          - generic [ref=e68]:
+            - paragraph [ref=e69]: 168 g
+            - paragraph [ref=e70]: Protein
+          - generic [ref=e71]:
+            - paragraph [ref=e72]: "78"
+            - paragraph [ref=e73]: Score
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - generic [ref=e76]: Water
+            - generic [ref=e79]: 75%
+          - generic [ref=e80]:
+            - generic [ref=e81]: Workout
+            - generic [ref=e84]: 100%
+          - generic [ref=e85]:
+            - generic [ref=e86]: Sleep
+            - generic [ref=e89]: 60%
+        - paragraph [ref=e94]: "Coach says: “Great consistency — add 10 min of stretching today.”"
+    - generic [ref=e96]:
+      - generic [ref=e97]:
+        - paragraph [ref=e98]: Features
+        - heading "Everything a personal coach does — minus the scheduling" [level=2] [ref=e99]
+      - generic [ref=e100]:
+        - generic [ref=e101]:
+          - heading "AI diet & workout plans" [level=3] [ref=e108]
+          - paragraph [ref=e109]: Personalized calorie targets, macro splits, and weekly training splits built around your goal, equipment, and allergies.
+        - generic [ref=e110]:
+          - heading "Habit streaks that stick" [level=3] [ref=e114]
+          - paragraph [ref=e115]: Log meals, water, workouts, and sleep. Watch your streak and fitness score grow — consistency is the whole game.
+        - generic [ref=e116]:
+          - heading "A coach that knows you" [level=3] [ref=e120]
+          - paragraph [ref=e121]: Ask anything. The chatbot answers from your real plans, habits, and progress — not generic advice.
+        - generic [ref=e122]:
+          - heading "Weekly photo progress" [level=3] [ref=e127]
+          - paragraph [ref=e128]: Snap a photo each week, compare any two side by side, and get AI insights on what's working.
+    - generic [ref=e130]:
+      - generic [ref=e131]:
+        - paragraph [ref=e132]: How it works
+        - heading "From signup to streak in three steps" [level=2] [ref=e133]
+      - generic [ref=e134]:
+        - generic [ref=e135]:
+          - text: "01"
+          - heading "Set up in 2 minutes" [level=3] [ref=e140]
+          - paragraph [ref=e141]: Tell us your goal, body stats, and preferences. Optional posture check from four photos — approximate, not medical.
+        - generic [ref=e142]:
+          - text: "02"
+          - heading "Get your plan" [level=3] [ref=e146]
+          - paragraph [ref=e147]: Your calorie target and a full 7-day diet and workout plan, generated from your profile and regenerable anytime.
+        - generic [ref=e148]:
+          - text: "03"
+          - heading "Track & improve" [level=3] [ref=e152]
+          - paragraph [ref=e153]: Log daily habits, review weekly progress photos, and chat with your AI coach to stay on track.
+    - contentinfo [ref=e154]:
+      - generic [ref=e155]:
+        - generic [ref=e156]: AI Fitness Coach
+        - paragraph [ref=e165]: AI-generated guidance — not medical advice. Consult a professional before making major changes to your diet or exercise routine. Body analysis is approximate.
+  - region "Notifications alt+T"

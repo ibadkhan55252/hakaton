@@ -1,0 +1,10 @@
+- generic [active] [ref=f9e1]:
+  - main [ref=f9e169]:
+    - generic [ref=f9e171]:
+      - generic [ref=f9e176]:
+        - heading "Your AI plan is loading…" [level=1] [ref=f9e177]
+        - paragraph [ref=f9e178]: The plan builder is the next feature on the roadmap. Pick a diet plan, workout plan, or both — generated from your profile by AI.
+      - button "Back to dashboard" [ref=f9e179] [cursor=pointer]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f9e55] [cursor=pointer]
+  - alert [ref=f9e59]: Your AI plan is loading…

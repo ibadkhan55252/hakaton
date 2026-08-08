@@ -1,0 +1,10 @@
+- generic [active] [ref=f9e1]:
+  - main [ref=f9e2]:
+    - generic [ref=f9e157]:
+      - generic [ref=f9e165]:
+        - heading "You're all set!" [level=1] [ref=f9e166]
+        - paragraph [ref=f9e167]: Your profile is saved. Now let's build your AI-powered plan — diet, workout, or both.
+      - button "Create my AI plan" [ref=f9e168] [cursor=pointer]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f9e55] [cursor=pointer]
+  - alert [ref=f9e59]

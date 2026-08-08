@@ -1,0 +1,32 @@
+- generic [ref=f10e1]:
+  - main [ref=f10e2]:
+    - generic [ref=f10e3]:
+      - generic [ref=f10e5]:
+        - paragraph [ref=f10e6]: Step 1 of 4 · Goal
+        - generic [ref=f10e7]: 25%
+      - generic [ref=f10e14]:
+        - generic [ref=f10e15]:
+          - generic [ref=f10e16]:
+            - heading "What's your goal?" [level=1] [ref=f10e17]
+            - paragraph [ref=f10e18]: Your plan will be built around this.
+          - generic [ref=f10e19]:
+            - button "Lose fat Calorie-smart plan to drop body fat steadily." [ref=f10e20] [cursor=pointer]:
+              - generic [ref=f10e26]:
+                - generic [ref=f10e27]: Lose fat
+                - generic [ref=f10e28]: Calorie-smart plan to drop body fat steadily.
+            - button "Build muscle Progressive strength training with a surplus." [ref=f10e29] [cursor=pointer]:
+              - generic [ref=f10e37]:
+                - generic [ref=f10e38]: Build muscle
+                - generic [ref=f10e39]: Progressive strength training with a surplus.
+            - button "Stay healthy Balanced habits to keep you feeling great." [ref=f10e40] [cursor=pointer]:
+              - generic [ref=f10e45]:
+                - generic [ref=f10e46]: Stay healthy
+                - generic [ref=f10e47]: Balanced habits to keep you feeling great.
+        - alert [ref=f10e60]:
+          - generic [ref=f10e61]: Choose a goal
+        - generic [ref=f10e48]:
+          - button "Back" [disabled]
+          - button "Continue" [active] [ref=f10e49] [cursor=pointer]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f10e55] [cursor=pointer]
+  - alert [ref=f10e59]
