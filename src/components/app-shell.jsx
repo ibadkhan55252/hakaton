@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/plan", label: "Plans", icon: Sparkles },
-  { href: "/tracker", label: "Tracker", icon: Activity, soon: true },
+  { href: "/tracker", label: "Tracker", icon: Activity },
   { href: "/chat", label: "Coach", icon: MessageSquareText },
   { href: "/progress", label: "Progress", icon: Camera },
 ];
@@ -58,12 +58,12 @@ export function AppShell({ user, children, bare = false }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Dumbbell className="size-4" aria-hidden="true" />
+      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md shadow-sm">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-8">
+            <Link href="/dashboard" className="flex items-center gap-2.5 transition-opacity hover:opacity-80">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                <Dumbbell className="size-4.5" aria-hidden="true" />
               </span>
               <span className="hidden font-heading text-lg font-semibold tracking-tight sm:inline">
                 AI Fitness Coach
@@ -77,7 +77,7 @@ export function AppShell({ user, children, bare = false }) {
                   return (
                     <span
                       key={item.href}
-                      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground/60"
+                      className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-muted-foreground/60"
                       title="Coming in Phase 4"
                     >
                       <Icon className="size-4" aria-hidden="true" />
@@ -93,9 +93,9 @@ export function AppShell({ user, children, bare = false }) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                      "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
                       active
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-primary/10 text-primary font-semibold shadow-sm"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
@@ -107,16 +107,16 @@ export function AppShell({ user, children, bare = false }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {(user.currentStreak ?? 0) > 0 && (
-              <Badge variant="secondary" className="hidden gap-1 sm:flex">
+              <Badge variant="secondary" className="hidden gap-1 border-amber-200 bg-amber-50 text-amber-700 sm:flex">
                 🔥 {user.currentStreak}-day streak
               </Badge>
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full">
-                  <Avatar className="size-8">
+                <Button variant="ghost" size="icon" className="rounded-full ring-offset-2 transition-all duration-200 hover:ring-2 hover:ring-primary/20">
+                  <Avatar className="size-9 shadow-sm">
                     <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                       {initials}
                     </AvatarFallback>

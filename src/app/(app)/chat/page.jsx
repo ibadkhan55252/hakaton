@@ -16,6 +16,18 @@ export default function ChatPage() {
 
   const scrollRef = useRef(null);
 
+  // Load conversation history on mount
+  useEffect(() => {
+    fetch("/api/chat/history")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.data?.messages?.length) {
+          setMessages(data.data.messages.slice().reverse());
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Auto-scroll to bottom
   useEffect(() => {
     if (scrollRef.current) {
@@ -154,7 +166,7 @@ export default function ChatPage() {
           disabled={isLoading}
           className="flex-1"
         />
-        <Button type="submit" disabled={isLoading || !input.trim()} size="icon">
+        <Button type="submit" disabled={isLoading || !input.trim()} size="icon" className="h-10 w-10 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md transition-all duration-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
           <Send className="h-4 w-4" />
         </Button>
       </form>

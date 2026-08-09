@@ -20,21 +20,23 @@ export default function ProgressPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchEntries();
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/progress");
+        if (!res.ok) throw new Error("Failed to fetch progress");
+        const data = await res.json();
+        if (!cancelled) setEntries(data.data || []);
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  async function fetchEntries() {
-    try {
-      const res = await fetch("/api/progress");
-      if (!res.ok) throw new Error("Failed to fetch progress");
-      const data = await res.json();
-      setEntries(data.data || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   async function handlePhotoUpload(e) {
     const files = Array.from(e.target.files || []);
@@ -92,7 +94,7 @@ export default function ProgressPage() {
       <Card>
         <CardHeader>
           <CardTitle>Upload Progress Photos</CardTitle>
-          <CardDescription>Add photos for this week's progress entry</CardDescription>
+          <CardDescription>Add photos for this week&apos;s progress entry</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -113,10 +115,12 @@ export default function ProgressPage() {
             </div>
 
             <div className="flex gap-2">
-              <Button disabled={uploading}>
+              <Button disabled={uploading} className="h-11 px-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md transition-all duration-200 font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
                 {uploading ? "Uploading..." : "Upload Photos"}
               </Button>
-              <Button variant="outline">Take Selfie</Button>
+              <Button variant="outline" className="h-11 px-6 font-semibold">
+                Take Selfie
+              </Button>
             </div>
           </div>
         </CardContent>

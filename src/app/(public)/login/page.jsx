@@ -57,58 +57,58 @@ function LoginForm() {
       {/* Top Navigation */}
       <div className="absolute top-0 left-0 right-0 z-10 p-4 lg:hidden flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 bg-primary text-primary-foreground rounded-lg flex items-center justify-center">
             <Flame className="w-4 h-4" />
           </div>
-          <span className="text-sm font-bold text-white">AI Fitness Coach</span>
+          <span className="text-sm font-bold text-foreground">AI Fitness Coach</span>
         </Link>
       </div>
 
       {/* Left Side - Copy */}
       <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-12 relative">
         <Link href="/" className="absolute top-6 left-6 flex items-center gap-2 hover:opacity-80 transition">
-          <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-primary text-primary-foreground rounded-lg flex items-center justify-center">
             <Home className="w-6 h-6" />
           </div>
-          <span className="text-white font-semibold">Home</span>
+          <span className="text-foreground font-semibold">Home</span>
         </Link>
 
         <div className="mb-12">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 bg-primary text-primary-foreground rounded-lg flex items-center justify-center">
               <Flame className="w-6 h-6" />
             </div>
-            <span className="text-xl font-bold text-white">AI Fitness Coach</span>
+            <span className="text-xl font-bold text-foreground">AI Fitness Coach</span>
           </div>
 
-          <h1 className="text-5xl font-bold text-white mb-6">
+          <h1 className="text-5xl font-bold text-foreground mb-6">
             Welcome back to your fitness journey
           </h1>
-          <p className="text-xl text-slate-400 mb-8">
+          <p className="text-xl text-muted-foreground mb-8">
             Your personal AI coach is ready to help you achieve your goals. Log in and continue your transformation.
           </p>
         </div>
 
         <div className="space-y-4">
           <div className="flex items-start gap-4">
-            <CheckCircle className="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-white">Personalized Plans</p>
-              <p className="text-sm text-slate-400">AI-tailored workouts and nutrition</p>
+              <p className="font-semibold text-foreground">Personalized Plans</p>
+              <p className="text-sm text-muted-foreground">AI-tailored workouts and nutrition</p>
             </div>
           </div>
           <div className="flex items-start gap-4">
-            <CheckCircle className="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-white">24/7 Coaching</p>
-              <p className="text-sm text-slate-400">Chat with your AI coach anytime</p>
+              <p className="font-semibold text-foreground">24/7 Coaching</p>
+              <p className="text-sm text-muted-foreground">Chat with your AI coach anytime</p>
             </div>
           </div>
           <div className="flex items-start gap-4">
-            <CheckCircle className="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-white">Progress Tracking</p>
-              <p className="text-sm text-slate-400">Visual insights and AI feedback</p>
+              <p className="font-semibold text-foreground">Progress Tracking</p>
+              <p className="text-sm text-muted-foreground">Visual insights and AI feedback</p>
             </div>
           </div>
         </div>
@@ -118,39 +118,37 @@ function LoginForm() {
       <div className="w-full lg:w-1/2 px-4 sm:px-6 lg:px-12 py-8 lg:py-0 flex items-center justify-center">
         <div className="w-full max-w-md">
           <div className="text-center mb-8 lg:text-left">
-            <h2 className="text-3xl font-bold text-white mb-2">Sign in</h2>
-            <p className="text-slate-400">Welcome back! Log in to your account</p>
+            <h2 className="text-3xl font-bold text-foreground mb-2">Sign in</h2>
+            <p className="text-muted-foreground">Welcome back! Log in to your account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             {error && (
-              <Alert variant="destructive" className="bg-red-500/10 border-red-500/30">
-                <AlertDescription className="text-red-200">{error}</AlertDescription>
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-white">Email</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 name="email"
                 type="email"
                 autoComplete="email"
                 placeholder="you@example.com"
-                className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 focus:border-orange-500 focus:ring-orange-500"
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-white">Password</Label>
+              <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
                 name="password"
                 type="password"
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 focus:border-orange-500 focus:ring-orange-500"
                 required
               />
             </div>
@@ -158,7 +156,7 @@ function LoginForm() {
             <Button
               type="submit"
               disabled={pending}
-              className="w-full mt-6 h-11 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="w-full mt-6 h-12 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md transition-all duration-200 font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {pending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               {pending ? "Signing in…" : "Sign in"}
@@ -166,17 +164,17 @@ function LoginForm() {
           </form>
 
           <div className="mt-6 space-y-3">
-            <p className="text-center text-slate-400">
-              Don't have an account?{" "}
-              <Link href="/signup" className="text-orange-500 hover:text-orange-400 font-semibold inline-flex items-center gap-1 transition">
+            <p className="text-center text-muted-foreground">
+              Don&apos;t have an account?{" "}
+              <Link href="/signup" className="text-primary hover:underline font-semibold inline-flex items-center gap-1 transition">
                 Create one <ArrowRight className="w-4 h-4" />
               </Link>
             </p>
 
-            <div className="pt-3 border-t border-slate-700">
-              <Link href="/" className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-700 hover:border-orange-500/50 hover:bg-slate-800/50 text-slate-300 hover:text-orange-400 transition-all duration-200">
+            <div className="pt-3 border-t border-border">
+              <Link href="/" className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-input bg-background hover:bg-accent hover:text-accent-foreground font-medium transition-all duration-200 hover:scale-105">
                 <Home className="w-4 h-4" />
-                <span className="font-medium">Back to Home</span>
+                <span>Back to Home</span>
               </Link>
             </div>
           </div>
@@ -188,7 +186,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center">
+    <main className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background flex items-center">
       <div className="w-full h-screen flex">
         <Suspense fallback={null}>
           <LoginForm />

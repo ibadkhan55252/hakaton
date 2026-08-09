@@ -29,6 +29,8 @@ export function ComparisonSlider({ before, after }) {
     >
       {/* After Image (Full) */}
       {after && (
+        // Data-URL images (base64 in MongoDB) — next/image cannot optimize them.
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={after}
           alt="After"
@@ -42,6 +44,7 @@ export function ComparisonSlider({ before, after }) {
           className="absolute inset-0 overflow-hidden"
           style={{ width: `${sliderPos}%` }}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={before}
             alt="Before"

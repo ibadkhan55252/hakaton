@@ -43,25 +43,27 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-const MetricCard = ({ icon: Icon, label, value, change, unit = "" }) => {
+const MetricCard = ({ icon: Icon, label, value, change, unit = "", chipColor }) => {
   const isPositive = change >= 0;
+  const resolvedChipColor =
+    chipColor ?? (isPositive ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600");
   return (
-    <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700 hover:border-orange-500/50 transition">
+    <Card className="shadow-sm hover:shadow-md hover:ring-primary/30 transition-all duration-200">
       <CardContent className="p-6">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <p className="text-sm text-slate-400 mb-1">{label}</p>
+            <p className="text-sm text-muted-foreground mb-1">{label}</p>
             <div className="flex items-baseline gap-2">
               <p className="text-3xl font-bold">{value}</p>
-              <span className="text-sm text-slate-400">{unit}</span>
+              <span className="text-sm text-muted-foreground">{unit}</span>
             </div>
           </div>
-          <div className={`p-3 rounded-lg ${isPositive ? 'bg-emerald-500/20' : 'bg-red-500/20'}`}>
-            <Icon className={`w-6 h-6 ${isPositive ? 'text-emerald-500' : 'text-red-500'}`} />
+          <div className={`p-3 rounded-lg ${resolvedChipColor}`}>
+            <Icon className="w-6 h-6" />
           </div>
         </div>
         {change !== null && (
-          <div className={`flex items-center gap-1 mt-3 ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
+          <div className={`flex items-center gap-1 mt-3 ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
             {isPositive ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
             <span className="text-xs font-medium">{Math.abs(change)}% {isPositive ? 'up' : 'down'} this week</span>
           </div>
@@ -133,9 +135,18 @@ export default function DashboardPage() {
         }))
     : [];
 
+  // Real week-over-week consistency delta (completed days, last 7 vs previous 7)
+  const completedDays = (logs) => logs.filter((h) => h.completedAll).length;
+  const lastWeek = Array.isArray(habits) ? habits.slice(-7) : [];
+  const prevWeek = Array.isArray(habits) ? habits.slice(-14, -7) : [];
+  const consistencyDelta =
+    prevWeek.length >= 7
+      ? Math.round(((completedDays(lastWeek) - completedDays(prevWeek)) / 7) * 100)
+      : null;
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-6 lg:p-8">
+      <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
           <Skeleton className="h-12 w-48" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -149,7 +160,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-12">
@@ -157,14 +168,14 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-                <span className="text-sm text-emerald-400 font-medium">Streak Active</span>
+                <span className="text-sm text-emerald-600 font-medium">Streak Active</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl font-bold text-white">
+              <h1 className="text-4xl sm:text-5xl font-bold">
                 Welcome back, {user?.name?.split(" ")[0] || "Coach"}! 💪
               </h1>
-              <p className="text-slate-400 mt-2">Here's your fitness snapshot for today</p>
+              <p className="text-muted-foreground mt-2">Here&apos;s your fitness snapshot for today</p>
             </div>
-            <Button asChild size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 w-full sm:w-auto">
+            <Button asChild size="lg" className="h-11 px-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md font-semibold rounded-lg transition-all duration-200 w-full sm:w-auto hover:scale-105">
               <Link href="/plan">
                 <Sparkles className="w-4 h-4 mr-2" />
                 {plans?.diet || plans?.workout ? "Update Plans" : "Generate Plans"}
@@ -180,14 +191,14 @@ export default function DashboardPage() {
             label="Streak"
             value={user?.currentStreak ?? 0}
             unit="days"
-            change={5}
+            change={consistencyDelta}
           />
           <MetricCard
             icon={TrendingUp}
             label="Fitness Score"
             value={user?.fitnessScore ?? 0}
             unit="/100"
-            change={12}
+            change={null}
           />
           <MetricCard
             icon={Utensils}
@@ -195,6 +206,7 @@ export default function DashboardPage() {
             value={dietCalories ? Math.round(dietCalories / 100) + "00" : "—"}
             unit=""
             change={null}
+            chipColor="bg-amber-50 text-amber-600"
           />
           <MetricCard
             icon={Dumbbell}
@@ -202,25 +214,26 @@ export default function DashboardPage() {
             value={workoutDays ?? "—"}
             unit={workoutDays ? "/week" : ""}
             change={null}
+            chipColor="bg-blue-50 text-blue-600"
           />
         </div>
 
         {/* Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Weight Progress */}
-          <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
+          <Card className="shadow-sm hover:shadow-md hover:ring-primary/30 transition-all duration-200">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div>
-                  <CardTitle className="text-white">Weight Progress</CardTitle>
+                  <CardTitle>Weight Progress</CardTitle>
                   <CardDescription>Last 12 weeks tracking</CardDescription>
                 </div>
                 {currentWeight && (
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-white">{currentWeight} kg</p>
+                    <p className="text-2xl font-bold">{currentWeight} kg</p>
                     {weightDelta !== 0 && (
                       <div className={`flex items-center gap-1 justify-end mt-1 text-sm ${
-                        weightDelta < 0 ? 'text-emerald-500' : 'text-red-500'
+                        weightDelta < 0 ? 'text-emerald-600' : 'text-rose-600'
                       }`}>
                         {weightDelta < 0 ? (
                           <ArrowDownRight className="w-4 h-4" />
@@ -240,8 +253,8 @@ export default function DashboardPage() {
                   <AreaChart data={weightData}>
                     <defs>
                       <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="rgb(249, 115, 22)" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="rgb(249, 115, 22)" stopOpacity={0} />
+                        <stop offset="5%" stopColor="rgb(16, 185, 129)" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="rgb(16, 185, 129)" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgb(71, 85, 105)" />
@@ -249,24 +262,24 @@ export default function DashboardPage() {
                     <YAxis stroke="rgb(148, 163, 184)" />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "rgb(15, 23, 42)",
-                        border: "1px solid rgb(71, 85, 105)",
+                        backgroundColor: "#fff",
+                        border: "1px solid rgb(228, 228, 231)",
                         borderRadius: "6px",
                       }}
                       formatter={(value) => [`${value} kg`, "Weight"]}
-                      labelStyle={{ color: "rgb(226, 232, 240)" }}
+                      labelStyle={{ color: "rgb(24, 24, 27)" }}
                     />
                     <Area
                       type="monotone"
                       dataKey="weight"
-                      stroke="rgb(249, 115, 22)"
+                      stroke="rgb(16, 185, 129)"
                       fillOpacity={1}
                       fill="url(#colorWeight)"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="flex h-[300px] items-center justify-center text-slate-400">
+                <div className="flex h-[300px] items-center justify-center text-muted-foreground">
                   <p>Start logging your weight!</p>
                 </div>
               )}
@@ -274,14 +287,14 @@ export default function DashboardPage() {
           </Card>
 
           {/* Weekly Consistency */}
-          <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
+          <Card className="shadow-sm hover:shadow-md hover:ring-primary/30 transition-all duration-200">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div>
-                  <CardTitle className="text-white">Weekly Consistency</CardTitle>
+                  <CardTitle>Weekly Consistency</CardTitle>
                   <CardDescription>Last 14 days</CardDescription>
                 </div>
-                <Badge className="bg-orange-500/20 text-orange-400">
+                <Badge className="bg-amber-50 text-amber-600">
                   {streakData.filter((d) => d.completed).length}/14 days
                 </Badge>
               </div>
@@ -295,22 +308,22 @@ export default function DashboardPage() {
                     <YAxis stroke="rgb(148, 163, 184)" domain={[0, 1]} hide />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "rgb(15, 23, 42)",
-                        border: "1px solid rgb(71, 85, 105)",
+                        backgroundColor: "#fff",
+                        border: "1px solid rgb(228, 228, 231)",
                         borderRadius: "6px",
                       }}
                       formatter={(value) => [value === 1 ? "✓ Completed" : "✗ Missed"]}
-                      labelStyle={{ color: "rgb(226, 232, 240)" }}
+                      labelStyle={{ color: "rgb(24, 24, 27)" }}
                     />
                     <Bar
                       dataKey="completed"
-                      fill="rgb(249, 115, 22)"
+                      fill="rgb(16, 185, 129)"
                       radius={[8, 8, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="flex h-[300px] items-center justify-center text-slate-400">
+                <div className="flex h-[300px] items-center justify-center text-muted-foreground">
                   <p>Start logging your habits!</p>
                 </div>
               )}
@@ -321,83 +334,83 @@ export default function DashboardPage() {
         {/* Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
+            <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle className="text-white">Quick Actions</CardTitle>
+                <CardTitle>Quick Actions</CardTitle>
                 <CardDescription>Get moving with what matters most</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                  <Button asChild variant="outline" className="group justify-start h-auto py-3 px-4 transition-all duration-200 hover:scale-105 rounded-lg">
                     <Link href="/tracker">
                       <div className="flex items-start gap-3 w-full">
-                        <Activity className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <Activity className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                         <div className="text-left">
-                          <div className="font-semibold text-white">Log Today</div>
-                          <div className="text-xs text-slate-400">Meals, water, workout</div>
+                          <div className="font-semibold">Log Today</div>
+                          <div className="text-xs text-muted-foreground">Meals, water, workout</div>
                         </div>
-                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-muted-foreground group-hover:text-primary" />
                       </div>
                     </Link>
                   </Button>
 
-                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                  <Button asChild variant="outline" className="group justify-start h-auto py-3 px-4 transition-all duration-200 hover:scale-105 rounded-lg">
                     <Link href="/plan">
                       <div className="flex items-start gap-3 w-full">
-                        <Target className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <Target className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                         <div className="text-left">
-                          <div className="font-semibold text-white">
+                          <div className="font-semibold">
                             {plans?.diet ? "View Diet" : "Create Diet"}
                           </div>
-                          <div className="text-xs text-slate-400">AI-personalized plan</div>
+                          <div className="text-xs text-muted-foreground">AI-personalized plan</div>
                         </div>
-                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-muted-foreground group-hover:text-primary" />
                       </div>
                     </Link>
                   </Button>
 
-                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                  <Button asChild variant="outline" className="group justify-start h-auto py-3 px-4 transition-all duration-200 hover:scale-105 rounded-lg">
                     <Link href="/plan">
                       <div className="flex items-start gap-3 w-full">
-                        <Dumbbell className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <Dumbbell className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                         <div className="text-left">
-                          <div className="font-semibold text-white">
+                          <div className="font-semibold">
                             {plans?.workout ? "Review Workout" : "Create Workout"}
                           </div>
-                          <div className="text-xs text-slate-400">Customized routine</div>
+                          <div className="text-xs text-muted-foreground">Customized routine</div>
                         </div>
-                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-muted-foreground group-hover:text-primary" />
                       </div>
                     </Link>
                   </Button>
 
-                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                  <Button asChild variant="outline" className="group justify-start h-auto py-3 px-4 transition-all duration-200 hover:scale-105 rounded-lg">
                     <Link href="/progress">
                       <div className="flex items-start gap-3 w-full">
-                        <Camera className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <Camera className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                         <div className="text-left">
-                          <div className="font-semibold text-white">Track Progress</div>
-                          <div className="text-xs text-slate-400">Weekly check-in</div>
+                          <div className="font-semibold">Track Progress</div>
+                          <div className="text-xs text-muted-foreground">Weekly check-in</div>
                         </div>
-                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-muted-foreground group-hover:text-primary" />
                       </div>
                     </Link>
                   </Button>
 
-                  <Button asChild variant="outline" className="border-slate-700 hover:bg-slate-800 justify-start h-auto py-3 px-4">
+                  <Button asChild variant="outline" className="group justify-start h-auto py-3 px-4 transition-all duration-200 hover:scale-105 rounded-lg">
                     <Link href="/chat">
                       <div className="flex items-start gap-3 w-full">
-                        <MessageCircle className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                        <MessageCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                         <div className="text-left">
-                          <div className="font-semibold text-white">Chat Coach</div>
-                          <div className="text-xs text-slate-400">Ask anytime</div>
+                          <div className="font-semibold">Chat Coach</div>
+                          <div className="text-xs text-muted-foreground">Ask anytime</div>
                         </div>
-                        <ArrowUpRight className="w-4 h-4 ml-auto text-slate-500" />
+                        <ArrowUpRight className="w-4 h-4 ml-auto text-muted-foreground group-hover:text-primary" />
                       </div>
                     </Link>
                   </Button>
 
-                  <Button asChild className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 justify-start h-auto py-3 px-4">
+                  <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md transition-all duration-200 font-semibold justify-start h-auto py-3 px-4">
                     <Link href="/plan">
                       <div className="flex items-start gap-3 w-full">
                         <Plus className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -414,9 +427,9 @@ export default function DashboardPage() {
           </div>
 
           {/* Motivational Card */}
-          <Card className="bg-gradient-to-br from-orange-500 to-red-600 border-0 text-white">
+          <Card className="bg-gradient-to-br from-emerald-600 to-emerald-500 border-0 text-white">
             <CardHeader>
-              <CardTitle className="text-white">You're Crushing It! 🔥</CardTitle>
+              <CardTitle className="text-white">You&apos;re Crushing It! 🔥</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -424,7 +437,7 @@ export default function DashboardPage() {
                 <p className="text-3xl font-bold">{user?.currentStreak ?? 0} days</p>
                 <p className="text-xs opacity-75 mt-1">Keep the momentum going!</p>
               </div>
-              <Button asChild className="w-full bg-white text-orange-600 hover:bg-gray-100 font-semibold">
+              <Button asChild className="w-full bg-white text-emerald-600 hover:bg-gray-100 font-semibold">
                 <Link href="/tracker">Continue Today</Link>
               </Button>
             </CardContent>
@@ -432,8 +445,8 @@ export default function DashboardPage() {
         </div>
 
         {/* Medical Disclaimer */}
-        <Alert className="mt-8 border-orange-500/30 bg-orange-500/10">
-          <AlertDescription className="text-orange-100">
+        <Alert className="mt-8 border-amber-200 bg-amber-50">
+          <AlertDescription className="text-amber-800">
             <strong>Disclaimer:</strong> AI-generated guidance is not medical advice. Consult a healthcare professional before making major changes.
           </AlertDescription>
         </Alert>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Scale,
   Dumbbell,
@@ -102,7 +101,6 @@ function Chip({ label, active, onClick }) {
 }
 
 export default function OnboardingPage() {
-  const router = useRouter();
   const [step, setStep] = useState(0);
   const [data, setData] = useState(initialData);
   const [error, setError] = useState(null);
@@ -177,7 +175,16 @@ export default function OnboardingPage() {
                 Your profile is saved. Now let&apos;s build your AI-powered plan — diet, workout, or both.
               </p>
             </div>
-            <Button size="lg" className="mt-2" onClick={() => router.push("/plan")}>
+            <Button
+              size="lg"
+              className="mt-2"
+              // Full navigation required: the (app) layout's onboardingComplete
+              // prop is cached in the router tree, so router.push("/plan") would
+              // re-render the stale layout and the OnboardingGate would bounce
+              // the user straight back to the wizard.
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+              onClick={() => window.location.assign("/plan")}
+            >
               Create my AI plan <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
           </CardContent>

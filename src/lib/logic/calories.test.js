@@ -9,7 +9,7 @@ describe("computeBmr", () => {
 
   it("computes female BMR", () => {
     const bmr = computeBmr({ sex: "female", weightKg: 65, heightCm: 165, age: 28 });
-    expect(bmr).toBeCloseTo(1370, 0);
+    expect(bmr).toBeCloseTo(1380, 0);
   });
 });
 

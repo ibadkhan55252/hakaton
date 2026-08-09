@@ -5,7 +5,7 @@ const aiUsageLogSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
     feature: {
       type: String,
-      enum: ["plan", "chat", "progress_insights"],
+      enum: ["plan", "diet_plan", "workout_plan", "chat", "progress_insights"],
       required: true,
     },
     provider: String,

@@ -15,6 +15,8 @@ export function ProgressPhotoGrid({ entries, onSelect, selectedId }) {
           <CardContent className="p-4">
             {entry.photoAssetIds?.[0] ? (
               <div className="aspect-square overflow-hidden rounded-lg mb-3 bg-muted">
+                {/* Data-URL images (base64 in MongoDB) — next/image cannot optimize them. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={entry.photoAssetIds[0]}
                   alt={`Progress for ${entry.weekOf}`}

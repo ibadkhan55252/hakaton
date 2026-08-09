@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { toSafePlan } from "@/lib/ai/generate-plan";
 import { connectDB } from "@/lib/db";
-import { ok, withError } from "@/lib/http";
+import { ok, withError, ApiError } from "@/lib/http";
 import Plan from "@/models/plan";
 
 /** GET /api/plans/active — active diet + workout plans */
@@ -20,4 +20,28 @@ export const GET = withError(async () => {
     diet: diet ? toSafePlan(diet) : null,
     workout: workout ? toSafePlan(workout) : null,
   });
+});
+
+/** DELETE /api/plans/active?type=diet|workout — archive the user's plan of that type */
+export const DELETE = withError(async (request) => {
+  const user = await requireUser();
+  const { searchParams } = new URL(request.url);
+  const type = searchParams.get("type");
+
+  if (!["diet", "workout"].includes(type)) {
+    throw new ApiError(400, "type must be 'diet' or 'workout'");
+  }
+
+  await connectDB();
+
+  const result = await Plan.updateOne(
+    { userId: user._id, type, status: "active" },
+    { $set: { status: "archived" } }
+  );
+
+  if (result.matchedCount === 0) {
+    throw new ApiError(404, `No active ${type} plan to delete`);
+  }
+
+  return ok({ deleted: true, type });
 });

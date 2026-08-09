@@ -5,6 +5,7 @@ import User from '@/models/user';
 import AiUsageLog from '@/models/ai-usage-log';
 import { ok, withError, ApiError } from '@/lib/http';
 import { generateProgressInsights } from '@/lib/ai/progress-insights';
+import { getModelId, getProviderName } from '@/lib/ai/provider';
 import { z } from 'zod';
 
 /**
@@ -20,7 +21,7 @@ export const GET = withError(async (request) => {
     .sort({ weekOf: -1 })
     .lean();
 
-  return ok({ data: entries });
+  return ok(entries);
 });
 
 /**
@@ -97,8 +98,8 @@ export const POST = withError(async (request) => {
       await AiUsageLog.create({
         userId: user._id,
         feature: 'progress_insights',
-        provider: 'openai',
-        model: 'gpt-4o-mini',
+        provider: getProviderName(),
+        model: getModelId(),
         promptTokens: 0,
         completionTokens: 0,
         latencyMs: Date.now() - startTime,

@@ -102,12 +102,13 @@ ${recentMessages.length > 0 ? recentMessages.reverse().map((msg) => `- ${msg.rol
 }
 
 /**
- * Stream chat response
+ * Stream chat response.
  * @param {string} userMessage
  * @param {Object} user
- * @returns {Promise<Object>} streamText result object
+ * @param {{ onFinish?: (info: { text: string, usage: { inputTokens?: number, outputTokens?: number } }) => void }} [options]
+ * @returns {Promise<{ result: import('ai').StreamTextResult, isMock: boolean, mockText?: string }>}
  */
-export async function chatStream(userMessage, user) {
+export async function chatStream(userMessage, user, options = {}) {
   await connectDB();
 
   const context = await assembleContext(user);
@@ -140,12 +141,18 @@ export async function chatStream(userMessage, user) {
       model,
       system: systemPrompt,
       messages,
+      onFinish: async ({ text, usage }) => {
+        options.onFinish?.({
+          text,
+          usage: {
+            promptTokens: usage?.inputTokens ?? 0,
+            completionTokens: usage?.outputTokens ?? 0,
+          },
+        });
+      },
     });
 
-    console.log('streamText result type:', typeof result);
-    console.log('streamText result keys:', Object.keys(result || {}).slice(0, 10));
-
-    return result;
+    return { result, isMock: false };
   } catch (error) {
     console.error("streamText failed:", error);
 
@@ -159,36 +166,7 @@ export async function chatStream(userMessage, user) {
     ];
 
     const mockText = mockResponses[Math.floor(Math.random() * mockResponses.length)];
-
-    return {
-      text: mockText,
-      usage: { promptTokens: 0, completionTokens: 0 },
-      isMock: true,
-      toAIStreamResponse() {
-        const encoder = new TextEncoder();
-        const words = this.text.split(' ');
-        const stream = new ReadableStream({
-          start(controller) {
-            let wordIndex = 0;
-            const sendWord = () => {
-              if (wordIndex < words.length) {
-                const word = words[wordIndex];
-                const chunk = word + (wordIndex < words.length - 1 ? ' ' : '');
-                controller.enqueue(encoder.encode(chunk));
-                wordIndex++;
-                setTimeout(sendWord, 50);
-              } else {
-                controller.close();
-              }
-            };
-            sendWord();
-          }
-        });
-        return new Response(stream, {
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      }
-    };
+    return { result: null, isMock: true, mockText };
   }
 }
 

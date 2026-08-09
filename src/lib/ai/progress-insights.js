@@ -38,18 +38,22 @@ export async function generateProgressInsights({ user, photoAssetIds, weightKg }
 
   const planSummary =
     plans.length > 0
-      ? `Active plans: ${plans.map((p) => `${p.type} (${p.daysPerWeek}/week)`).join(", ")}`
+      ? `Active plans: ${plans.map((p) => `${p.type} (${p.content?.daysPerWeek ?? "?"}/week)`).join(", ")}`
       : "No active plans";
 
-  // Build message with images
-  const imageMessages = photoAssetIds.map((assetId) => ({
-    type: "image",
-    source: {
-      type: "base64",
-      media_type: "image/jpeg",
-      data: assetId.split(",")[1],
-    },
-  }));
+  // Build message with images — media type derived from each data URL
+  const imageMessages = photoAssetIds.map((assetId) => {
+    const [header, data] = assetId.split(",");
+    const mediaType = header?.match(/data:(.*?);base64/)?.[1] ?? "image/jpeg";
+    return {
+      type: "image",
+      source: {
+        type: "base64",
+        media_type: mediaType,
+        data,
+      },
+    };
+  });
 
   const textContent = {
     type: "text",

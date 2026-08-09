@@ -32,7 +32,7 @@ export const GET = withError(async (request) => {
 
   const logs = await HabitLog.find(query).sort({ date: 1 }).lean();
 
-  return ok({ data: logs });
+  return ok(logs);
 });
 
 /**
@@ -58,8 +58,8 @@ export const PUT = withError(async (request) => {
   if (workoutDone === false) {
     completedAll = false;
   }
-  if (sleepHours === undefined || sleepHours < 6) {
-    completedAll = false; // Assuming 6+ hours is considered logged
+  if (sleepHours === undefined || sleepHours < 7) {
+    completedAll = false; // 7+ hours counts as logged (matches tracker UI)
   }
 
   // Upsert log
@@ -72,7 +72,7 @@ export const PUT = withError(async (request) => {
       sleepHours: sleepHours || 0,
       completedAll,
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   );
 
   // Recalculate streaks
