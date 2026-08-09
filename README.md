@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# AI Fitness Coach
+
+A full-stack AI-powered fitness coaching app built with **Next.js 16 (App Router)**, **MongoDB Atlas**, and the **AI SDK**. Users get a personalized onboarding wizard, AI-generated diet & workout plans, a daily habit tracker with streaks, a context-aware AI coach chat, and weekly photo progress tracking with AI insights.
+
+## Features
+
+- **Onboarding wizard** — goal, stats, lifestyle, and dietary preferences drive every AI output
+- **AI diet & workout plans** — 7-day meal plans (per-meal macros, allergy-safe) and weekly training splits generated with Gemini / OpenAI, validated against a strict schema, with graceful mock fallback
+- **AI Coach chat** — streaming responses grounded in the user's profile, active plans, habits, and progress (rate-limited, 100 msgs/day)
+- **Daily tracker** — meals, water, workout, and sleep logging with streak calculation
+- **Progress photos** — weekly uploads stored in MongoDB, before/after comparison slider, AI-generated weekly insights
+- **Dashboard** — streak, fitness score, weight trend, and habit consistency charts
+- **RBAC** — user/admin roles, protected routes, admin-only endpoints
+- **Prompt template system** — AI prompts stored in the DB and editable without code changes
+
+## Tech Stack
+
+- **Next.js 16** (App Router, Turbopack, React Compiler) — plain JavaScript
+- **MongoDB + Mongoose** — users, plans, habit logs, progress entries, chat messages, AI usage logs, prompt templates
+- **AI SDK v7** — `streamText` / `generateObject` with Google Gemini (default) or OpenAI
+- **Zod** — schema validation (API + AI output)
+- **Tailwind CSS + shadcn/ui** — emerald/amber design system
+- **Vitest + Playwright** — unit and E2E tests
 
 ## Getting Started
 
-First, run the development server:
+### 1. Environment variables
+
+Copy `.env.example` to `.env.local` and fill in real values:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/ai-fitness-coach
+JWT_SECRET=<long-random-string>
+AI_PROVIDER=google            # openai | google
+AI_MODEL=gemini-2.0-flash     # or gpt-4o-mini
+GOOGLE_GENERATIVE_AI_API_KEY= # or OPENAI_API_KEY
+ADMIN_EMAIL=admin@fitness.local
+ADMIN_PASSWORD=change-me
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Install & seed
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run seed        # creates admin + demo users, demo plans, prompt templates
+npm run dev         # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Demo accounts
 
-## Learn More
+| Role  | Email                 | Password    |
+| ----- | --------------------- | ----------- |
+| Admin | `admin@fitness.local` | `change-me` |
+| Demo  | `demo@fitness.local`  | `demo1234`  |
 
-To learn more about Next.js, take a look at the following resources:
+> Change `ADMIN_PASSWORD` in `.env.local` before deploying, then re-run `npm run seed` (or update the user in MongoDB) to apply it.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run dev        # development server
+npm run build      # production build
+npm run start      # production server
+npm run lint       # ESLint
+npm run test       # Vitest unit tests
+npm run test:e2e   # Playwright E2E tests
+npm run seed       # idempotent DB seed
+```
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+├── app/
+│   ├── (app)/            # authenticated pages: dashboard, plan, tracker, chat, progress, onboarding
+│   ├── (public)/         # landing, login, signup
+│   └── api/              # auth, profile, plans, habits, chat, progress, onboarding
+├── components/           # app shell, onboarding gate, progress photo grid, comparison slider, ui/
+├── lib/
+│   ├── ai/               # chat, plan generation, progress insights, prompts, provider
+│   ├── logic/            # calories, streaks, fitness score (+ unit tests)
+│   └── auth.js, db.js, env.js, http.js, rate-limit.js, token.js, validation/
+├── models/               # Mongoose models
+├── proxy.js              # request interception (auth redirects, admin guards)
+└── middleware.js         # (legacy, unused)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment (Vercel)
+
+1. Push this repo to GitHub and import it in Vercel.
+2. Add the environment variables from `.env.example` (real values) in **Project → Settings → Environment Variables**.
+3. Deploy. Run `npm run seed` once against your production database (e.g. via a one-off script or locally with the production `MONGODB_URI`).
+
+> Photos are stored as data-URLs in MongoDB, so no persistent filesystem is required on serverless.
+
+## Security Notes
+
+- `.env.local` is gitignored — never commit real secrets.
+- Admin routes are protected by the proxy and DB-backed `requireAdmin`.
+- AI usage is rate-limited per user per feature.
